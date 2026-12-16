@@ -1,11 +1,19 @@
 import { NextResponse } from "next/server";
 import { Solar } from "lunar-javascript";
+import { guardAdminRequest } from "@/lib/admin-auth";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 function getStartTime(value: string) {
   return value.includes("~") ? value.split("~")[0] : value;
 }
 
 export async function POST(request: Request) {
+  // 관리자 전용 API: 로그인한 관리자만 실행할 수 있습니다.
+  const unauthorized = guardAdminRequest(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const { birthDate, birthTime, gender } = await request.json();
 

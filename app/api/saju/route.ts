@@ -1,12 +1,23 @@
-import OpenAI from "openai";
 import { NextResponse } from "next/server";
 import { Solar } from "lunar-javascript";
+import { getOpenAIClient, getOpenAIModel, isOpenAIConfigured } from "@/lib/openai";
+import { getClientIp, rateLimit, tooManyRequestsResponse } from "@/lib/rate-limit";
 
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-});
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
+  // 공개 API이므로 IP 기준으로 호출 횟수를 제한합니다. (10분에 6회)
+  const ip = getClientIp(request);
+  const limit = rateLimit(`saju:${ip}`, 6, 10 * 60 * 1000);
+
+  if (!limit.allowed) {
+    return tooManyRequestsResponse(
+      limit.retryAfterSeconds,
+      "요청이 너무 많습니다. 잠시 후 다시 시도해 주세요."
+    );
+  }
+
   try {
     const body = await request.json();
 
@@ -189,8 +200,15 @@ export async function POST(request: Request) {
 각 항목은 이해하기 쉽고 자연스러운 한국어로 작성해주세요.
 `;
 
-    const response = await openai.responses.create({
-      model: process.env.OPENAI_MODEL || "gpt-6-luna",
+    if (!isOpenAIConfigured()) {
+      return NextResponse.json(
+        { error: "AI 분석 기능이 준비되지 않았습니다. 관리자에게 문의해 주세요." },
+        { status: 503 }
+      );
+    }
+
+    const response = await getOpenAIClient().responses.create({
+      model: getOpenAIModel(),
       input: prompt,
     });
 

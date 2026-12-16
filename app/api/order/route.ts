@@ -1,0 +1,246 @@
+import { NextResponse } from "next/server";
+import { getPaidProduct } from "@/lib/admin-products";
+import { getBankInfo } from "@/lib/bank";
+import { getClientIp, rateLimit, tooManyRequestsResponse } from "@/lib/rate-limit";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+type PersonPayload = {
+  name?: unknown;
+  birthDate?: unknown;
+  birthTime?: unknown;
+  gender?: unknown;
+  contact?: unknown;
+  email?: unknown;
+};
+
+function text(value: unknown) {
+  return typeof value === "string" ? value.trim() : "";
+}
+
+function isValidDate(value: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+
+  return (
+    date.getUTCFullYear() === year &&
+    date.getUTCMonth() === month - 1 &&
+    date.getUTCDate() === day &&
+    year >= 1900 &&
+    year <= 2100
+  );
+}
+
+function isValidTime(value: string) {
+  // "14:30" 또는 "14:30~16:00" 형태를 허용합니다.
+  const start = value.split("~")[0]?.trim() || "";
+  if (!/^\d{2}:\d{2}$/.test(start)) return false;
+
+  const [hour, minute] = start.split(":").map(Number);
+
+  return hour >= 0 && hour <= 23 && minute >= 0 && minute <= 59;
+}
+
+function isValidContact(value: string) {
+  const digits = value.replace(/[^0-9]/g, "");
+  const phoneLike = digits.length >= 9 && digits.length <= 11;
+  const emailLike = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value);
+
+  return phoneLike || emailLike;
+}
+
+function validatePerson(person: PersonPayload | null | undefined, label: string) {
+  if (!person) return `${label} 정보를 입력해주세요.`;
+
+  if (!text(person.name)) return `${label} 이름을 입력해주세요.`;
+  if (text(person.name).length > 30) return `${label} 이름이 너무 깁니다.`;
+
+  if (!isValidDate(text(person.birthDate))) {
+    return `${label} 생년월일을 정확히 입력해주세요.`;
+  }
+
+  if (!isValidTime(text(person.birthTime))) {
+    return `${label} 태어난 시간을 선택해주세요.`;
+  }
+
+  const gender = text(person.gender);
+  if (gender !== "남성" && gender !== "여성") {
+    return `${label} 성별을 선택해주세요.`;
+  }
+
+  return "";
+}
+
+function createOrderNumber() {
+  const now = new Date();
+  // 한국 시간 기준 날짜
+  const kst = new Date(now.getTime() + 9 * 60 * 60 * 1000);
+  const stamp = [
+    kst.getUTCFullYear(),
+    String(kst.getUTCMonth() + 1).padStart(2, "0"),
+    String(kst.getUTCDate()).padStart(2, "0"),
+  ].join("");
+
+  const random = Math.random().toString(36).slice(2, 8).toUpperCase();
+
+  return `DS-${stamp}-${random}`;
+}
+
+async function notifyOrder(order: Record<string, unknown>) {
+  const webhookUrl = process.env.ORDER_WEBHOOK_URL?.trim();
+
+  if (!webhookUrl) return;
+
+  const summary = [
+    "[계좌이체 주문 접수]",
+    `주문번호: ${order.orderNumber}`,
+    `상품: ${order.productName} / ${Number(order.amount).toLocaleString("ko-KR")}원`,
+    `주문자: ${order.customerName} (입금자명: ${order.depositorName})`,
+    `연락처: ${order.contact}${order.email ? ` / ${order.email}` : ""}`,
+    `사주: ${order.birthDate} ${order.birthTime} ${order.gender}`,
+  ].join("\n");
+
+  try {
+    await fetch(webhookUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        text: summary,
+        content: summary,
+        ...order,
+      }),
+      signal: AbortSignal.timeout(4000),
+      cache: "no-store",
+    });
+  } catch (error) {
+    // 알림 전송이 실패해도 주문 접수 자체는 유지합니다.
+    console.error("order webhook error", error);
+  }
+}
+
+export async function POST(request: Request) {
+  const ip = getClientIp(request);
+  const limit = rateLimit(`order:${ip}`, 6, 10 * 60 * 1000);
+
+  if (!limit.allowed) {
+    return tooManyRequestsResponse(
+      limit.retryAfterSeconds,
+      "주문 요청이 너무 많습니다. 잠시 후 다시 시도해 주세요."
+    );
+  }
+
+  try {
+    const body = await request.json().catch(() => null);
+
+    const productId = text(body?.productId);
+    const product = getPaidProduct(productId);
+
+    if (!product) {
+      return NextResponse.json(
+        { error: "주문할 상품을 선택해주세요." },
+        { status: 400 }
+      );
+    }
+
+    const customer = (body?.customer ?? null) as PersonPayload | null;
+    const customerError = validatePerson(customer, "주문자");
+
+    if (customerError) {
+      return NextResponse.json({ error: customerError }, { status: 400 });
+    }
+
+    const contact = text(customer?.contact);
+    if (!isValidContact(contact)) {
+      return NextResponse.json(
+        { error: "연락처(휴대폰 번호) 또는 이메일을 정확히 입력해주세요." },
+        { status: 400 }
+      );
+    }
+
+    const email = text(customer?.email);
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+      return NextResponse.json(
+        { error: "이메일 형식을 확인해주세요." },
+        { status: 400 }
+      );
+    }
+
+    const depositorName = text(body?.depositorName);
+    if (!depositorName) {
+      return NextResponse.json(
+        { error: "입금자명을 입력해주세요." },
+        { status: 400 }
+      );
+    }
+
+    let partner: PersonPayload | null = null;
+    if (product.needsPartner) {
+      partner = (body?.partner ?? null) as PersonPayload | null;
+      const partnerError = validatePerson(partner, "상대방");
+
+      if (partnerError) {
+        return NextResponse.json({ error: partnerError }, { status: 400 });
+      }
+    }
+
+    const orderNumber = createOrderNumber();
+    const createdAt = new Date().toISOString();
+    const bank = getBankInfo();
+
+    const order = {
+      orderNumber,
+      productId: product.id,
+      productName: product.name,
+      amount: product.price,
+      customerName: text(customer?.name),
+      contact,
+      email,
+      depositorName,
+      birthDate: text(customer?.birthDate),
+      birthTime: text(customer?.birthTime),
+      gender: text(customer?.gender),
+      partner: partner
+        ? {
+            name: text(partner.name),
+            birthDate: text(partner.birthDate),
+            birthTime: text(partner.birthTime),
+            gender: text(partner.gender),
+          }
+        : null,
+      note: text(body?.note).slice(0, 500),
+      createdAt,
+      status: "awaiting_deposit" as const,
+    };
+
+    // 주문 내역은 서버 로그에 남기고, ORDER_WEBHOOK_URL이 있으면 알림을 보냅니다.
+    console.log("[order] 접수", JSON.stringify({ orderNumber, productId: product.id, amount: order.amount }));
+
+    await notifyOrder(order);
+
+    return NextResponse.json({
+      success: true,
+      orderNumber,
+      amount: order.amount,
+      productName: order.productName,
+      createdAt,
+      bank,
+      depositorName,
+      instructions: [
+        `아래 계좌로 ${order.amount.toLocaleString("ko-KR")}원을 입금해주세요.`,
+        `입금자명은 "${depositorName}"으로 보내주세요.`,
+        `통장 메모(또는 송금 메모)에 주문번호 ${orderNumber}를 적어주세요.`,
+        "입금이 확인되면 분석을 시작해 결과를 보내드립니다.",
+      ],
+    });
+  } catch (error) {
+    console.error("order error", error);
+
+    return NextResponse.json(
+      { error: "주문 접수 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요." },
+      { status: 500 }
+    );
+  }
+}

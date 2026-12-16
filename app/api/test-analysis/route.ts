@@ -1,10 +1,10 @@
-import OpenAI from "openai";
 import { NextResponse } from "next/server";
 import { getAdminProduct } from "@/lib/admin-products";
+import { guardAdminRequest } from "@/lib/admin-auth";
+import { getOpenAIClient, getOpenAIModel, isOpenAIConfigured } from "@/lib/openai";
 
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-});
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 type PersonData = {
   birthDate: string;
@@ -387,8 +387,12 @@ ${buildProductInstruction(productId)}
 }
 
 export async function POST(request: Request) {
+  // 관리자 전용 API: 로그인한 관리자만 실행할 수 있습니다.
+  const unauthorized = guardAdminRequest(request);
+  if (unauthorized) return unauthorized;
+
   try {
-    if (!process.env.OPENAI_API_KEY) {
+    if (!isOpenAIConfigured()) {
       return NextResponse.json(
         {
           error:
@@ -518,10 +522,8 @@ export async function POST(request: Request) {
     });
 
     const response =
-      await openai.responses.create({
-        model:
-          process.env.OPENAI_MODEL ||
-          "gpt-4o-mini",
+      await getOpenAIClient().responses.create({
+        model: getOpenAIModel(),
         input: prompt,
       });
 
