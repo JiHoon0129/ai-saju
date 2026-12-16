@@ -963,7 +963,7 @@ export default function Home({ settings }: { settings: PublicSiteConfig }) {
               </div>
 
               <div className="space-y-4">
-                {loading && (
+                {loading && !analysis.trim() && (
                   <div className="rounded-2xl border border-[#d8b46a]/25 bg-[#0a1019] p-5 sm:p-6">
                     <p className="text-sm font-semibold text-[#f0d18a]">
                       AI가 사주를 풀고 있습니다…
@@ -1006,6 +1006,13 @@ export default function Home({ settings }: { settings: PublicSiteConfig }) {
                       </div>
                     );
                   })}
+
+                {loading && analysis.trim() && (
+                  <p className="flex items-center gap-2 text-xs text-[#d8b46a]">
+                    <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-[#d8b46a]" />
+                    AI가 이어서 작성하고 있습니다…
+                  </p>
+                )}
               </div>
             </div>
 
