@@ -44,11 +44,11 @@ type OrderResult = {
   instructions: string[];
 };
 
-async function readJsonResponse(response: Response): Promise<Record<string, any>> {
+async function readJsonResponse(response: Response): Promise<Record<string, unknown>> {
   const raw = await response.text();
   if (!raw.trim()) return {};
   try {
-    return JSON.parse(raw) as Record<string, any>;
+    return JSON.parse(raw) as Record<string, unknown>;
   } catch {
     throw new Error(
       response.ok
@@ -192,6 +192,8 @@ export default function Home() {
       if (!saved) return;
       const parsed = JSON.parse(saved) as OrderResult;
       if (parsed?.orderNumber) {
+        // localStorage는 서버에서 읽을 수 없어 마운트 후 한 번만 복구합니다.
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         setOrderResult(parsed);
       }
     } catch (error) {
@@ -233,7 +235,9 @@ export default function Home() {
       const data = await readJsonResponse(response);
 
       if (!response.ok) {
-        throw new Error(data.error || "AI 분석에 실패했습니다.");
+        throw new Error(
+          typeof data.error === "string" ? data.error : "AI 분석에 실패했습니다."
+        );
       }
 
       if (typeof data.result !== "string" || !data.result.trim()) {
@@ -245,8 +249,8 @@ export default function Home() {
       }
 
       setAnalysis(data.result);
-      setFourPillars(data.fourPillars);
-      setFiveElements(data.fiveElements);
+      setFourPillars(data.fourPillars as typeof fourPillars);
+      setFiveElements(data.fiveElements as typeof fiveElements);
       setStep("result");
       scrollToTop();
     } catch (error) {
@@ -362,17 +366,21 @@ export default function Home() {
       const data = await readJsonResponse(response);
 
       if (!response.ok) {
-        throw new Error(data.error || "주문 접수에 실패했습니다.");
+        throw new Error(
+          typeof data.error === "string" ? data.error : "주문 접수에 실패했습니다."
+        );
       }
 
       const result: OrderResult = {
         orderNumber: String(data.orderNumber || ""),
         productName: String(data.productName || selectedProduct?.name || ""),
         amount: Number(data.amount || selectedProduct?.price || 0),
-        bank: data.bank || bankInfo,
+        bank: (data.bank as OrderResult["bank"] | undefined) || bankInfo,
         depositorName: String(data.depositorName || depositorName.trim()),
         createdAt: String(data.createdAt || new Date().toISOString()),
-        instructions: Array.isArray(data.instructions) ? data.instructions : [],
+        instructions: Array.isArray(data.instructions)
+          ? data.instructions.map((instruction) => String(instruction))
+          : [],
       };
 
       setOrderResult(result);
