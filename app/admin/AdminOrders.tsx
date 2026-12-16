@@ -17,6 +17,12 @@ type OrdersResponse = {
   error?: string;
 };
 
+const STATUS_PARTICLE: Record<OrderStatus, string> = {
+  awaiting_deposit: "입금대기로",
+  deposit_confirmed: "입금확인으로",
+  delivered: "발송완료로",
+};
+
 const STATUS_STYLES: Record<OrderStatus, string> = {
   awaiting_deposit: "bg-amber-50 text-amber-700 border-amber-200",
   deposit_confirmed: "bg-blue-50 text-blue-700 border-blue-200",
@@ -117,7 +123,7 @@ export default function AdminOrders() {
         )
       );
       setMessage(
-        `${order.orderNumber} 상태를 "${ORDER_STATUS_LABELS[status]}"(으)로 변경했습니다.`
+        `${order.orderNumber} 상태를 ${STATUS_PARTICLE[status]} 변경했습니다.`
       );
     } catch (err) {
       setError(
@@ -217,6 +223,7 @@ export default function AdminOrders() {
             files: [file],
           });
           setMessage("리포트 PDF를 공유했습니다.");
+          void load();
           return;
         } catch (err) {
           if (err instanceof DOMException && err.name === "AbortError") {
@@ -236,6 +243,7 @@ export default function AdminOrders() {
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 
       setMessage("리포트 PDF를 다운로드했습니다.");
+      void load();
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "리포트 생성 중 오류가 발생했습니다."
@@ -465,7 +473,7 @@ export default function AdminOrders() {
                               : "border-gray-200 bg-white text-gray-600 hover:border-gray-400"
                           }`}
                         >
-                          {ORDER_STATUS_LABELS[status]}로 변경
+                          {STATUS_PARTICLE[status]} 변경
                         </button>
                       ))}
                     </div>

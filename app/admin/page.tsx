@@ -11,7 +11,7 @@ import {
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "사주 분석 관리자 | AI 사주",
+  title: "사주 분석 관리자",
   robots: { index: false, follow: false },
 };
 
