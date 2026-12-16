@@ -28,7 +28,7 @@ export const ADMIN_PRODUCTS: AdminProduct[] = [
   {
     id: "love",
     name: "연애운 분석",
-    price: 7900,
+    price: 9900,
     description: "연애 성향·관계 패턴·인연 흐름을 중심으로 분석",
     highlights: [
       "연애 성향과 관계 패턴",
@@ -40,7 +40,7 @@ export const ADMIN_PRODUCTS: AdminProduct[] = [
   {
     id: "money-job",
     name: "재물·직업운 분석",
-    price: 7900,
+    price: 9900,
     description: "재물 흐름·직업 성향·커리어 방향을 중심으로 분석",
     highlights: [
       "돈을 대하는 기본 성향",
@@ -52,7 +52,7 @@ export const ADMIN_PRODUCTS: AdminProduct[] = [
   {
     id: "detail",
     name: "상세 사주 분석",
-    price: 9900,
+    price: 14900,
     description: "성향·오행·강점·주의점을 균형 있게 상세 분석",
     highlights: [
       "핵심 성향과 오행 특징",
@@ -64,7 +64,7 @@ export const ADMIN_PRODUCTS: AdminProduct[] = [
   {
     id: "compatibility",
     name: "궁합 분석",
-    price: 12900,
+    price: 19900,
     description: "두 사람의 사주와 오행을 비교해 관계 특징을 분석",
     highlights: [
       "두 사람의 사주 원국·오행 비교",
@@ -77,7 +77,7 @@ export const ADMIN_PRODUCTS: AdminProduct[] = [
   {
     id: "comprehensive",
     name: "종합 사주 분석",
-    price: 19999,
+    price: 24900,
     description: "성향·재물·직업·연애·대인관계·전체 흐름을 종합 분석",
     highlights: [
       "성향·오행·강점 총정리",

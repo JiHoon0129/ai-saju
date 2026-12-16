@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
-import { getPaidProduct } from "@/lib/admin-products";
 import { getBankInfo } from "@/lib/bank";
 import { getClientIp, rateLimit, tooManyRequestsResponse } from "@/lib/rate-limit";
+import { createOrder, createOrderNumber } from "@/lib/orders";
+import { findProduct, getSiteConfig } from "@/lib/site-config";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -74,21 +75,6 @@ function validatePerson(person: PersonPayload | null | undefined, label: string)
   return "";
 }
 
-function createOrderNumber() {
-  const now = new Date();
-  // 한국 시간 기준 날짜
-  const kst = new Date(now.getTime() + 9 * 60 * 60 * 1000);
-  const stamp = [
-    kst.getUTCFullYear(),
-    String(kst.getUTCMonth() + 1).padStart(2, "0"),
-    String(kst.getUTCDate()).padStart(2, "0"),
-  ].join("");
-
-  const random = Math.random().toString(36).slice(2, 8).toUpperCase();
-
-  return `DS-${stamp}-${random}`;
-}
-
 async function notifyOrder(order: Record<string, unknown>) {
   const webhookUrl = process.env.ORDER_WEBHOOK_URL?.trim();
 
@@ -136,9 +122,12 @@ export async function POST(request: Request) {
     const body = await request.json().catch(() => null);
 
     const productId = text(body?.productId);
-    const product = getPaidProduct(productId);
 
-    if (!product) {
+    // 상품 정보와 가격은 관리자 홈페이지 설정을 기준으로 서버에서 확정합니다.
+    const config = await getSiteConfig();
+    const product = findProduct(config, productId);
+
+    if (!product || product.id === "free" || !product.visible) {
       return NextResponse.json(
         { error: "주문할 상품을 선택해주세요." },
         { status: 400 }
@@ -187,21 +176,19 @@ export async function POST(request: Request) {
     }
 
     const orderNumber = createOrderNumber();
-    const createdAt = new Date().toISOString();
-    const bank = getBankInfo();
 
-    const order = {
+    const saved = await createOrder({
       orderNumber,
       productId: product.id,
       productName: product.name,
       amount: product.price,
       customerName: text(customer?.name),
-      contact,
-      email,
-      depositorName,
       birthDate: text(customer?.birthDate),
       birthTime: text(customer?.birthTime),
       gender: text(customer?.gender),
+      contact,
+      email,
+      depositorName,
       partner: partner
         ? {
             name: text(partner.name),
@@ -211,25 +198,41 @@ export async function POST(request: Request) {
           }
         : null,
       note: text(body?.note).slice(0, 500),
-      createdAt,
-      status: "awaiting_deposit" as const,
-    };
+    });
 
-    // 주문 내역은 서버 로그에 남기고, ORDER_WEBHOOK_URL이 있으면 알림을 보냅니다.
-    console.log("[order] 접수", JSON.stringify({ orderNumber, productId: product.id, amount: order.amount }));
+    if (!saved) {
+      return NextResponse.json(
+        {
+          error:
+            "주문 저장에 실패했습니다. 잠시 후 다시 시도해 주세요. (계속 실패하면 고객센터로 연락해 주세요.)",
+        },
+        { status: 500 }
+      );
+    }
 
-    await notifyOrder(order);
+    const bank = config.bank.accountNumber ? config.bank : getBankInfo();
+
+    console.log(
+      "[order] 접수",
+      JSON.stringify({
+        orderNumber,
+        productId: product.id,
+        amount: saved.amount,
+      })
+    );
+
+    await notifyOrder({ ...saved } as unknown as Record<string, unknown>);
 
     return NextResponse.json({
       success: true,
       orderNumber,
-      amount: order.amount,
-      productName: order.productName,
-      createdAt,
+      amount: saved.amount,
+      productName: saved.productName,
+      createdAt: saved.createdAt,
       bank,
       depositorName,
       instructions: [
-        `아래 계좌로 ${order.amount.toLocaleString("ko-KR")}원을 입금해주세요.`,
+        `아래 계좌로 ${saved.amount.toLocaleString("ko-KR")}원을 입금해주세요.`,
         `입금자명은 "${depositorName}"으로 보내주세요.`,
         `통장 메모(또는 송금 메모)에 주문번호 ${orderNumber}를 적어주세요.`,
         "입금이 확인되면 분석을 시작해 결과를 보내드립니다.",
