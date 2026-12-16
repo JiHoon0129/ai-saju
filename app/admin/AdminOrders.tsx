@@ -130,6 +130,44 @@ export default function AdminOrders() {
     }
   }
 
+  async function removeOrder(order: Order) {
+    const confirmed = window.confirm(
+      `${order.orderNumber} 주문을 삭제할까요?\n삭제하면 되돌릴 수 없습니다.`
+    );
+
+    if (!confirmed) return;
+
+    setBusyOrder(order.orderNumber);
+    setError("");
+    setMessage("");
+
+    try {
+      const response = await fetch(
+        `/api/admin/orders/${encodeURIComponent(order.orderNumber)}`,
+        { method: "DELETE" }
+      );
+
+      const data = await readJson(response);
+
+      if (!response.ok) {
+        throw new Error(
+          typeof data.error === "string" ? data.error : "주문을 삭제하지 못했습니다."
+        );
+      }
+
+      setOrders((prev) =>
+        prev.filter((item) => item.orderNumber !== order.orderNumber)
+      );
+      setMessage(`${order.orderNumber} 주문을 삭제했습니다.`);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "주문 삭제 중 오류가 발생했습니다."
+      );
+    } finally {
+      setBusyOrder(null);
+    }
+  }
+
   async function createReport(order: Order) {
     setBusyOrder(order.orderNumber);
     setError("");
@@ -431,6 +469,15 @@ export default function AdminOrders() {
                         </button>
                       ))}
                     </div>
+
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => void removeOrder(order)}
+                      className="mt-3 rounded-lg border border-red-200 px-3 py-1.5 text-[11px] font-semibold text-red-500 hover:bg-red-50 disabled:opacity-40"
+                    >
+                      주문 삭제
+                    </button>
 
                     {order.analysis && (
                       <details className="mt-3 rounded-xl border border-gray-200 bg-[#fafafa] p-3">

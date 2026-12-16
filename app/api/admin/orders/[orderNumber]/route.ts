@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { guardAdminRequest } from "@/lib/admin-auth";
 import { getOrder, isOrderStatus, updateOrderStatus } from "@/lib/orders";
+import { deleteJson } from "@/lib/store";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -61,4 +62,32 @@ export async function PATCH(request: Request, context: RouteContext) {
       { status: 500 }
     );
   }
+}
+
+export async function DELETE(request: Request, context: RouteContext) {
+  const unauthorized = guardAdminRequest(request);
+  if (unauthorized) return unauthorized;
+
+  const { orderNumber } = await context.params;
+  const key = decodeURIComponent(orderNumber);
+
+  const order = await getOrder(key);
+
+  if (!order) {
+    return NextResponse.json(
+      { error: "주문을 찾을 수 없습니다." },
+      { status: 404 }
+    );
+  }
+
+  const ok = await deleteJson(`orders/${key}`);
+
+  if (!ok) {
+    return NextResponse.json(
+      { error: "주문을 삭제하지 못했습니다." },
+      { status: 500 }
+    );
+  }
+
+  return NextResponse.json({ ok: true });
 }
