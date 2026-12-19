@@ -6,6 +6,33 @@ import { formatBankAccount } from "@/lib/bank";
 import type { PublicProduct, PublicSiteConfig } from "@/lib/site-types";
 
 const LAST_ORDER_STORAGE_KEY = "ai_saju_last_order_v1";
+// 내 주문조회(/orders)에서 주문번호를 쉽게 다시 불러올 수 있도록 최근 주문번호만 가볍게 기억합니다.
+// 연락처·이메일 같은 개인정보는 저장하지 않습니다.
+const RECENT_ORDERS_STORAGE_KEY = "ai_saju_recent_orders_v1";
+const MAX_RECENT_ORDERS = 5;
+
+type RecentOrderEntry = {
+  orderNumber: string;
+  productName?: string;
+  createdAt?: string;
+};
+
+function rememberRecentOrder(entry: RecentOrderEntry) {
+  try {
+    const raw = localStorage.getItem(RECENT_ORDERS_STORAGE_KEY);
+    const parsed = raw ? (JSON.parse(raw) as RecentOrderEntry[]) : [];
+    const existing = Array.isArray(parsed)
+      ? parsed.filter((item) => item && typeof item.orderNumber === "string")
+      : [];
+    const next = [
+      entry,
+      ...existing.filter((item) => item.orderNumber !== entry.orderNumber),
+    ].slice(0, MAX_RECENT_ORDERS);
+    localStorage.setItem(RECENT_ORDERS_STORAGE_KEY, JSON.stringify(next));
+  } catch (error) {
+    console.error("recent order save error", error);
+  }
+}
 
 // 시진(時柱) 경계: 2시간 단위 12시진.
 // 경계 시각을 그대로 보내면 시주가 한 칸 밀리므로,
@@ -469,6 +496,12 @@ export default function Home({ settings }: { settings: PublicSiteConfig }) {
         console.error("last order save error", error);
       }
 
+      rememberRecentOrder({
+        orderNumber: result.orderNumber,
+        productName: result.productName,
+        createdAt: result.createdAt,
+      });
+
       setStep("order-complete");
       scrollToTop();
     } catch (error) {
@@ -544,19 +577,28 @@ export default function Home({ settings }: { settings: PublicSiteConfig }) {
               </span>
             </button>
 
-            <nav className="hidden items-center gap-9 text-sm font-medium text-white/75 sm:flex">
+            <nav className="hidden items-center gap-7 text-sm font-medium text-white/75 lg:flex">
               <button onClick={() => setStep("service")} className="transition hover:text-[#e8cc8d]">서비스 소개</button>
               <button onClick={() => setStep("products")} className="transition hover:text-[#e8cc8d]">상품 안내</button>
               <button onClick={() => setStep("guide")} className="transition hover:text-[#e8cc8d]">이용안내</button>
               <button onClick={() => setStep("support")} className="transition hover:text-[#e8cc8d]">고객센터</button>
+              <a href="/orders" className="text-[#e8cc8d] transition hover:text-white">내 주문조회</a>
             </nav>
 
-            <button
-              onClick={() => setStep("input")}
-              className="rounded-full border border-[#d8b46a]/50 bg-[#0a1019]/55 px-4 py-2 text-xs font-semibold text-[#ead29a] backdrop-blur-md transition hover:border-[#e8cc8d] hover:bg-[#151b25]/75 sm:px-5 sm:text-sm"
-            >
-              사주 시작하기
-            </button>
+            <div className="flex items-center gap-2">
+              <a
+                href="/orders"
+                className="rounded-full border border-white/15 bg-[#0a1019]/55 px-3 py-2 text-[11px] font-semibold text-white/75 backdrop-blur-md transition hover:border-[#d8b46a]/60 hover:text-[#ead29a] lg:hidden sm:px-4 sm:text-xs"
+              >
+                주문조회
+              </a>
+              <button
+                onClick={() => setStep("input")}
+                className="rounded-full border border-[#d8b46a]/50 bg-[#0a1019]/55 px-4 py-2 text-xs font-semibold text-[#ead29a] backdrop-blur-md transition hover:border-[#e8cc8d] hover:bg-[#151b25]/75 sm:px-5 sm:text-sm"
+              >
+                사주 시작하기
+              </button>
+            </div>
           </header>
 
           {/* Hero */}
@@ -625,15 +667,23 @@ export default function Home({ settings }: { settings: PublicSiteConfig }) {
                       주문번호 {orderResult.orderNumber}
                     </p>
                   </div>
-                  <button
-                    onClick={() => {
-                      setStep("order-complete");
-                      scrollToTop();
-                    }}
-                    className="rounded-full border border-[#d8b46a]/40 px-4 py-2 text-xs font-semibold text-[#ead29a] transition hover:bg-[#d8b46a]/10"
-                  >
-                    입금 안내 다시 보기
-                  </button>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      onClick={() => {
+                        setStep("order-complete");
+                        scrollToTop();
+                      }}
+                      className="rounded-full border border-[#d8b46a]/40 px-4 py-2 text-xs font-semibold text-[#ead29a] transition hover:bg-[#d8b46a]/10"
+                    >
+                      입금 안내 다시 보기
+                    </button>
+                    <a
+                      href={`/orders?orderNumber=${encodeURIComponent(orderResult.orderNumber)}`}
+                      className="rounded-full border border-emerald-400/40 bg-emerald-400/[0.08] px-4 py-2 text-xs font-semibold text-emerald-200 transition hover:bg-emerald-400/[0.15]"
+                    >
+                      내 주문조회 · PDF 다시보기
+                    </a>
+                  </div>
                 </div>
               </div>
             )}
@@ -664,6 +714,7 @@ export default function Home({ settings }: { settings: PublicSiteConfig }) {
             </div>
 
             <div className="mt-8 flex flex-wrap justify-center gap-x-5 gap-y-2 text-[10px] text-white/30">
+              <a href="/orders" className="hover:text-[#d8b46a]">내 주문조회</a>
               <button onClick={() => { setLegalPage("terms"); setStep("legal"); }} className="hover:text-[#d8b46a]">이용약관</button>
               <button onClick={() => { setLegalPage("privacy"); setStep("legal"); }} className="hover:text-[#d8b46a]">개인정보처리방침</button>
               <button onClick={() => { setLegalPage("refund"); setStep("legal"); }} className="hover:text-[#d8b46a]">환불정책</button>
@@ -1557,7 +1608,7 @@ export default function Home({ settings }: { settings: PublicSiteConfig }) {
                     {[
                       ["1", "입금 확인", "입금자명과 주문번호를 확인합니다. 확인되면 바로 시작됩니다."],
                       ["2", "사주 원국 기점 상세 PDF 제작 · 오류 검증", "연주·월주·일주·시주 원국과 오행 분포를 기점으로 대운·세운·월별 흐름까지 페이지 제한 없이 제작하고, 필수 섹션·깨진 문자·PDF 무결성을 자동으로 검증합니다."],
-                      ["3", "이메일로 PDF 발송", "검증을 통과한 PDF 리포트를 입력하신 이메일로 보내드립니다."],
+                      ["3", "이메일로 PDF 발송 · 내 주문조회에서 다시보기", "검증을 통과한 PDF 리포트를 입력하신 이메일로 보내드리고, 사이트 상단 '내 주문조회'에서 진행 상황 확인·PDF 다시 다운로드도 할 수 있습니다."],
                     ].map(([no, title, desc]) => (
                       <li key={no} className="flex gap-3">
                         <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#d8b46a]/40 bg-[#d8b46a]/10 text-[11px] font-bold text-[#e7c982]">{no}</span>
@@ -1640,9 +1691,16 @@ export default function Home({ settings }: { settings: PublicSiteConfig }) {
                   </ol>
                   <p className="mt-4 rounded-xl border border-[#d8b46a]/20 bg-[#d8b46a]/[0.05] p-3 text-[11px] leading-5 text-white/50">
                     입금 확인 후 입력하신 이메일({orderResult.email || "주문서에 입력하신 이메일"})로 오류 검증을 통과한 PDF 리포트를 보내드립니다.
-                    주문번호를 함께 보관해 주세요.
+                    주문번호를 함께 보관해 주세요. 사이트 상단의 <a href={`/orders?orderNumber=${encodeURIComponent(orderResult.orderNumber)}`} className="font-semibold text-[#e7c982] underline decoration-[#d8b46a]/40 underline-offset-2">내 주문조회</a>에서 주문번호와 연락처로 진행 상황을 확인하고 PDF를 다시 다운로드할 수 있습니다.
                   </p>
                 </div>
+
+                <a
+                  href={`/orders?orderNumber=${encodeURIComponent(orderResult.orderNumber)}`}
+                  className="mb-2.5 block rounded-2xl border border-emerald-400/40 bg-emerald-400/[0.08] px-5 py-4 text-center font-bold text-emerald-200 transition hover:bg-emerald-400/[0.15]"
+                >
+                  내 주문조회 · 진행 상황 확인 / PDF 다시보기 →
+                </a>
 
                 <div className="grid gap-2.5 sm:grid-cols-2">
                   <button
@@ -1750,7 +1808,7 @@ export default function Home({ settings }: { settings: PublicSiteConfig }) {
                 ],
                 [
                   "5. 입금 확인 후 결과",
-                  "입금이 확인되면 사주 원국을 기점으로 상세 PDF 리포트를 제작하고 자동 오류 검증을 거친 뒤 입력하신 이메일로 보내드립니다."
+                  "입금이 확인되면 사주 원국을 기점으로 상세 PDF 리포트를 제작하고 자동 오류 검증을 거친 뒤 입력하신 이메일로 보내드립니다. 사이트 상단 '내 주문조회'에서 주문번호와 연락처로 진행 상황을 확인하고 PDF를 다시 다운로드할 수도 있습니다."
                 ],
               ].map(([t, d]) => (
                 <div
