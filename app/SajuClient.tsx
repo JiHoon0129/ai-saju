@@ -43,6 +43,7 @@ type OrderResult = {
   depositorName: string;
   createdAt: string;
   instructions: string[];
+  email?: string;
 };
 
 async function readJsonResponse(response: Response): Promise<Record<string, unknown>> {
@@ -374,8 +375,13 @@ export default function Home({ settings }: { settings: PublicSiteConfig }) {
     if (!birthDate) return "생년월일을 입력해주세요.";
     if (!birthTime) return "태어난 시간을 선택해주세요.";
     if (!gender) return "성별을 선택해주세요.";
-    if (!contact.trim()) return "연락처(휴대폰 번호) 또는 이메일을 입력해주세요.";
-    if (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())) {
+    if (!contact.trim()) return "연락처(휴대폰 번호)를 입력해주세요.";
+    const contactDigits = contact.replace(/[^0-9]/g, "");
+    if (contactDigits.length < 9 || contactDigits.length > 11) {
+      return "연락처(휴대폰 번호)를 정확히 입력해주세요.";
+    }
+    if (!email.trim()) return "이메일을 입력해주세요. (리포트 PDF를 받으실 주소)";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())) {
       return "이메일 형식을 확인해주세요.";
     }
     if (!depositorName.trim()) return "입금자명을 입력해주세요.";
@@ -452,6 +458,7 @@ export default function Home({ settings }: { settings: PublicSiteConfig }) {
         instructions: Array.isArray(data.instructions)
           ? data.instructions.map((instruction) => String(instruction))
           : [],
+        email: String(data.email || email.trim()),
       };
 
       setOrderResult(result);
@@ -1068,7 +1075,7 @@ export default function Home({ settings }: { settings: PublicSiteConfig }) {
               <h2 className="mt-3 text-3xl font-semibold text-white sm:text-4xl">상품 안내</h2>
               <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-white/45">
                 모든 유료 상품은 계좌이체(무통장입금)로 주문을 접수합니다.
-                주문서를 작성하면 입금 계좌와 주문번호가 안내되며, 입금이 확인되면 분석 결과를 보내드립니다.
+                주문서를 작성하면 입금 계좌와 주문번호가 안내되며, 입금이 확인되면 사주 원국 기점 상세 PDF 리포트를 제작·검증해 입력하신 이메일로 보내드립니다.
               </p>
             </div>
 
@@ -1078,7 +1085,7 @@ export default function Home({ settings }: { settings: PublicSiteConfig }) {
               <p className="font-semibold text-[#f0d18a]">이용 안내</p>
               <p className="mt-2">
                 사주 정보(생년월일·태어난 시간·성별)를 입력하면 무료로 사주 원국과 기본 분석을 먼저 확인할 수 있습니다.
-                유료 상품을 주문할 때는 연락처(또는 이메일)와 입금자명을 함께 남겨주세요.
+                유료 상품을 주문할 때는 연락처·이메일·입금자명을 함께 남겨주세요. 완성된 PDF 리포트는 입력하신 이메일로 보내드립니다.
               </p>
             </div>
           </div>
@@ -1259,19 +1266,27 @@ export default function Home({ settings }: { settings: PublicSiteConfig }) {
                           onChange={(e) => setContact(e.target.value)}
                           placeholder="010-0000-0000"
                           autoComplete="tel"
+                          required
                           className="w-full min-h-[50px] rounded-2xl border border-white/10 bg-white/[0.055] px-4 py-3 text-sm text-white outline-none placeholder:text-white/25 focus:border-[#d8b46a]/70"
                         />
+                        <p className="mt-1.5 text-[11px] leading-5 text-white/30">
+                          입금 확인·결과 안내에 사용합니다.
+                        </p>
                       </div>
                       <div>
-                        <label className="mb-2 block text-xs font-semibold text-white/60">이메일 (선택)</label>
+                        <label className="mb-2 block text-xs font-semibold text-white/60">이메일 *</label>
                         <input
                           type="email"
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
                           placeholder="result@example.com"
                           autoComplete="email"
+                          required
                           className="w-full min-h-[50px] rounded-2xl border border-white/10 bg-white/[0.055] px-4 py-3 text-sm text-white outline-none placeholder:text-white/25 focus:border-[#d8b46a]/70"
                         />
+                        <p className="mt-1.5 text-[11px] leading-5 text-white/30">
+                          완성된 PDF 리포트를 받으실 이메일 주소입니다.
+                        </p>
                       </div>
                     </div>
 
@@ -1496,7 +1511,7 @@ export default function Home({ settings }: { settings: PublicSiteConfig }) {
                     주문이 접수되었습니다
                   </h2>
                   <p className="mt-3 text-sm leading-6 text-white/45">
-                    아래 계좌로 입금해 주시면 확인 후 분석을 시작합니다.
+                    아래 계좌로 입금해 주시면 확인 후 사주 리포트 제작이 시작됩니다.
                   </p>
                 </div>
 
@@ -1530,6 +1545,35 @@ export default function Home({ settings }: { settings: PublicSiteConfig }) {
                       <span className="text-xs text-white/40">입금자명</span>
                       <span className="font-semibold text-white">{orderResult.depositorName}</span>
                     </div>
+                  </div>
+                </div>
+
+                <div className="mb-4 rounded-[26px] border border-[#d8b46a]/25 bg-white/[0.035] p-5 sm:p-6">
+                  <p className="text-sm font-semibold text-[#e7c982]">사주 리포트가 나오는 동안 안내</p>
+                  <p className="mt-2 text-xs leading-6 text-white/50">
+                    입금이 확인되면 아래 순서로 진행되며, 완성된 리포트는 입력하신 이메일로 보내드립니다.
+                  </p>
+                  <ol className="mt-4 space-y-3">
+                    {[
+                      ["1", "입금 확인", "입금자명과 주문번호를 확인합니다. 확인되면 바로 시작됩니다."],
+                      ["2", "사주 원국 기점 상세 PDF 제작 · 오류 검증", "연주·월주·일주·시주 원국과 오행 분포를 기점으로 대운·세운·월별 흐름까지 페이지 제한 없이 제작하고, 필수 섹션·깨진 문자·PDF 무결성을 자동으로 검증합니다."],
+                      ["3", "이메일로 PDF 발송", "검증을 통과한 PDF 리포트를 입력하신 이메일로 보내드립니다."],
+                    ].map(([no, title, desc]) => (
+                      <li key={no} className="flex gap-3">
+                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#d8b46a]/40 bg-[#d8b46a]/10 text-[11px] font-bold text-[#e7c982]">{no}</span>
+                        <div>
+                          <p className="text-xs font-semibold text-white">{title}</p>
+                          <p className="mt-1 text-[11px] leading-5 text-white/45">{desc}</p>
+                        </div>
+                      </li>
+                    ))}
+                  </ol>
+                  <div className="mt-4 space-y-1.5 rounded-xl border border-white/[0.06] bg-[#0a1019] p-3 text-[11px] leading-5 text-white/50">
+                    <p><span className="text-[#d8b46a]">예상 소요 시간</span> · 입금 확인 후 보통 10~30분 이내 (영업시간 외 접수는 다음 날 오전)</p>
+                    {orderResult.email && (
+                      <p><span className="text-[#d8b46a]">발송 이메일</span> · <span className="font-semibold text-white/75">{orderResult.email}</span> (이메일 주소가 다르면 주문번호와 함께 문의해 주세요)</p>
+                    )}
+                    <p><span className="text-[#d8b46a]">문의</span> · 사이트 하단 고객센터 또는 주문 안내 문자에 회신해 주세요. 문의 시 주문번호 <span className="font-semibold text-white/75">{orderResult.orderNumber}</span>를 알려주세요.</p>
                   </div>
                 </div>
 
@@ -1585,7 +1629,7 @@ export default function Home({ settings }: { settings: PublicSiteConfig }) {
                           `아래 계좌로 ${formatPrice(orderResult.amount)}을 입금해주세요.`,
                           `입금자명은 "${orderResult.depositorName}"으로 보내주세요.`,
                           `통장 메모(또는 송금 메모)에 주문번호 ${orderResult.orderNumber}를 적어주세요.`,
-                          "입금이 확인되면 분석을 시작해 결과를 보내드립니다.",
+                          "입금이 확인되면 사주 원국 기점 상세 PDF 리포트를 제작·검증한 뒤 입력하신 이메일로 보내드립니다.",
                         ]
                     ).map((instruction, index) => (
                       <li key={index} className="flex gap-2">
@@ -1595,7 +1639,7 @@ export default function Home({ settings }: { settings: PublicSiteConfig }) {
                     ))}
                   </ol>
                   <p className="mt-4 rounded-xl border border-[#d8b46a]/20 bg-[#d8b46a]/[0.05] p-3 text-[11px] leading-5 text-white/50">
-                    입금 확인 후 입력하신 연락처(또는 이메일)로 분석 결과를 보내드립니다.
+                    입금 확인 후 입력하신 이메일({orderResult.email || "주문서에 입력하신 이메일"})로 오류 검증을 통과한 PDF 리포트를 보내드립니다.
                     주문번호를 함께 보관해 주세요.
                   </p>
                 </div>
@@ -1702,11 +1746,11 @@ export default function Home({ settings }: { settings: PublicSiteConfig }) {
                 ],
                 [
                   "4. 주문서 작성 · 계좌이체",
-                  "연락처와 입금자명을 입력해 주문을 접수하면 주문번호와 입금 계좌가 안내됩니다. 안내된 계좌로 직접 입금해 주세요."
+                  "연락처·이메일·입금자명을 입력해 주문을 접수하면 주문번호와 입금 계좌가 안내됩니다. 안내된 계좌로 직접 입금해 주세요."
                 ],
                 [
                   "5. 입금 확인 후 결과",
-                  "입금이 확인되면 분석을 시작하고, 입력하신 연락처(또는 이메일)로 결과를 보내드립니다."
+                  "입금이 확인되면 사주 원국을 기점으로 상세 PDF 리포트를 제작하고 자동 오류 검증을 거친 뒤 입력하신 이메일로 보내드립니다."
                 ],
               ].map(([t, d]) => (
                 <div

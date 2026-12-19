@@ -1,5 +1,9 @@
 // 유료 상품 AI 분석 프롬프트 (관리자 분석 도구와 주문 리포트가 함께 사용합니다.)
+import { getFullSectionList, getReportSpec } from "./report-spec";
+import type { DaYunResult, YearLuck } from "./saju-calc";
+
 export type AnalysisPerson = {
+  name?: string;
   birthDate: string;
   birthTime: string;
   gender: string;
@@ -75,13 +79,15 @@ export function buildCommonStyle(): string {
 
 예:
 
-1. 핵심 성향
-2. 강점과 매력
-3. 주의할 점
+1. 사주 원국(四柱 原局) 요약
+2. 핵심 성향
+3. 강점과 매력
 
 Markdown의 ##, ###은 사용하지 마세요.
 
 **굵은 글씨 표시도 사용하지 마세요.
+
+표(table) 문법도 사용하지 말고, 간지와 오행은 "연주 戊寅(천간 戊·토, 지지 寅·목)"처럼 줄글로 정리하세요.
 
 번호 제목을 명확하게 작성하세요.
 
@@ -95,148 +101,37 @@ Markdown의 ##, ###은 사용하지 마세요.
 `;
 }
 
+/**
+ * 상품별 섹션 지침을 번호 제목 목록으로 만듭니다.
+ * 1번은 모든 유료 상품 공통으로 "사주 원국(四柱 原局) 요약"이고,
+ * 상품별 섹션은 2번부터 이어집니다.
+ */
 export function buildProductInstruction(productId: string): string {
-  switch (productId) {
-    case "free":
-      return `
-상품: 무료 사주 맛보기
+  const spec = getReportSpec(productId);
+  const sections = getFullSectionList(productId);
 
-약 1,000~1,500자.
+  const lines = sections.map((section, index) => {
+    const number = index + 1;
+    return `${number}. ${section.title}\n   - ${section.guide}`;
+  });
 
-구성:
+  const extraNotes: Record<string, string> = {
+    love: `\n실제 연애 상황 예시는 최소 2개 넣으세요.\n특정인을 단정하거나 "무조건 만난다/헤어진다" 같은 표현은 쓰지 마세요.`,
+    "money-job": `\n금전적인 성공이나 특정 직업의 합격 등을 예언하지 마세요.\n투자 종목이나 구체적인 수익 금액을 단정하지 마세요.`,
+    detail: `\n성향·오행·인간관계·연애·직업·재물·시기별 흐름을 한쪽도 빠뜨리지 말고 균형 있게 다루세요.`,
+    compatibility: `\n반드시 고객과 상대방의 사주 원국과 오행을 실제로 비교해서 작성하세요.\n단순히 두 사람의 생년월일을 보고 추측하지 마세요.\n"천생연분", "무조건 헤어진다" 같은 단정적인 표현은 금지합니다.\n좋고 나쁨을 단순하게 판단하기보다 서로 다른 점을 어떻게 이해하면 좋은지를 설명하세요.`,
+    comprehensive: `\n각 주요 파트에 후킹과 현실적인 상황 예시를 적절히 넣으세요.\n성향·인간관계·연애·재물·직업·대운·세운·월별 흐름·실천 가이드를 모두 깊이 있게 다루세요.`,
+  };
 
-1. 첫인상 한마디
-2. 핵심 성향
-3. 강점
-4. 주의할 점
-5. 한 줄 정리
+  return `
+상품: ${spec.label}
 
-첫 부분은 특히 재미있게 작성하세요.
+목표 분량: ${spec.targetChars} (페이지 수 제한 없음 — 충분히 길고 깊게 작성하세요.)
+
+아래 섹션 구성을 순서와 번호 그대로 지켜 작성하세요.
+${lines.join("\n")}
+${extraNotes[productId] ?? ""}
 `;
-
-    case "love":
-      return `
-상품: 연애운 분석
-
-약 2,000~2,800자.
-
-포함:
-
-1. 연애 첫인상
-2. 사랑할 때의 모습
-3. 끌리는 사람의 특징
-4. 관계에서의 강점
-5. 갈등이 생길 수 있는 포인트
-6. 실제 연애 상황 예시
-7. 연애에서 기억하면 좋은 포인트
-8. 한 줄 총평
-
-실제 연애 상황 예시는 최소 2개 넣으세요.
-`;
-
-    case "money-job":
-      return `
-상품: 재물·직업운 분석
-
-약 2,000~2,800자.
-
-포함:
-
-1. 돈을 대하는 기본 성향
-2. 돈을 벌 때 강점
-3. 소비에서 주의할 점
-4. 직업적 강점
-5. 잘 맞는 업무 환경
-6. 조직생활에서 나타날 수 있는 모습
-7. 실제 직장 및 업무 상황 예시
-8. 강점을 활용하는 방법
-9. 한 줄 총평
-
-금전적인 성공이나 특정 직업의 합격 등을 예언하지 마세요.
-`;
-
-    case "detail":
-      return `
-상품: 상세 사주 분석
-
-약 2,500~3,500자.
-
-포함:
-
-1. 이 사주의 첫인상
-2. 핵심 성향
-3. 오행 특징
-4. 강점과 매력
-5. 약점과 주의점
-6. 인간관계
-7. 연애 성향
-8. 직업 성향
-9. 재물 성향
-10. 실제 생활에서 나타날 수 있는 모습
-11. 가장 중요한 조언
-12. 한 줄 총평
-`;
-
-    case "compatibility":
-      return `
-상품: 궁합 분석
-
-약 2,500~3,500자.
-
-중요:
-반드시 고객과 상대방의 사주 원국과 오행을 비교해서 작성하세요.
-
-단순히 두 사람의 생년월일을 보고 추측하지 마세요.
-
-포함:
-
-1. 두 사람의 첫 번째 차이
-2. 서로 잘 맞는 부분
-3. 서로에게 끌릴 수 있는 부분
-4. 갈등이 생길 수 있는 부분
-5. 감정 표현 방식의 차이
-6. 대화 방식의 차이
-7. 실제 관계 상황 예시
-8. 서로에게 필요한 배려
-9. 관계를 오래 유지하기 위한 포인트
-10. 한 줄 총평
-
-"천생연분", "무조건 헤어진다" 같은 단정적인 표현은 금지합니다.
-
-좋고 나쁨을 단순하게 판단하기보다
-서로 다른 점을 어떻게 이해하면 좋은지를 설명하세요.
-`;
-
-    case "comprehensive":
-      return `
-상품: 종합 사주 분석
-
-약 4,000~5,500자.
-
-포함:
-
-1. 이 사람을 한 문장으로 표현한다면
-2. 핵심 성향
-3. 오행 특징
-4. 강점과 매력
-5. 약점과 주의점
-6. 인간관계
-7. 연애
-8. 재물
-9. 직업
-10. 실제 생활 속 모습
-11. 앞으로 강점을 활용하는 방법
-12. 가장 기억해야 할 한 가지
-13. 최종 총평
-
-각 주요 파트에 후킹과 현실적인 상황 예시를 적절히 넣으세요.
-`;
-
-    default:
-      return `
-기본 사주 분석 형식으로 작성하세요.
-`;
-  }
 }
 
 export function buildPrompt(params: {
@@ -248,6 +143,9 @@ export function buildPrompt(params: {
   fiveElements: unknown;
   partnerFourPillars?: unknown;
   partnerFiveElements?: unknown;
+  daYun?: DaYunResult | null;
+  partnerDaYun?: DaYunResult | null;
+  yearLuck?: YearLuck[];
 }) {
   const {
     productName,
@@ -258,7 +156,12 @@ export function buildPrompt(params: {
     fiveElements,
     partnerFourPillars,
     partnerFiveElements,
+    daYun,
+    partnerDaYun,
+    yearLuck,
   } = params;
+
+  const spec = getReportSpec(productId);
 
   const compatibilityData =
     productId === "compatibility"
@@ -267,21 +170,53 @@ export function buildPrompt(params: {
 상대방 사주 원국
 ━━━━━━━━━━━━━━━━━━
 
-${JSON.stringify(
-  partnerFourPillars,
-  null,
-  2
-)}
+${JSON.stringify(partnerFourPillars, null, 2)}
 
 ━━━━━━━━━━━━━━━━━━
 상대방 오행
 ━━━━━━━━━━━━━━━━━━
 
-${JSON.stringify(
-  partnerFiveElements,
-  null,
-  2
-)}
+${JSON.stringify(partnerFiveElements, null, 2)}
+${
+  partnerDaYun
+    ? `
+━━━━━━━━━━━━━━━━━━
+상대방 대운
+━━━━━━━━━━━━━━━━━━
+
+${JSON.stringify(partnerDaYun, null, 2)}
+`
+    : ""
+}
+`
+      : "";
+
+  const daYunBlock = daYun
+    ? `
+━━━━━━━━━━━━━━━━━━
+고객 대운(大運)
+━━━━━━━━━━━━━━━━━━
+
+${JSON.stringify(daYun, null, 2)}
+`
+    : `
+━━━━━━━━━━━━━━━━━━
+고객 대운(大運)
+━━━━━━━━━━━━━━━━━━
+
+(대운 데이터가 제공되지 않았습니다. 원국과 세운만으로 시기별 경향을 설명하고, 특정 연도를 단정하지 마세요.)
+`;
+
+  const yearLuckBlock =
+    yearLuck && yearLuck.length > 0
+      ? `
+━━━━━━━━━━━━━━━━━━
+세운(歲運) 기준 연도
+━━━━━━━━━━━━━━━━━━
+
+${yearLuck
+  .map((item) => `${item.year}년: ${item.ganZhi}`)
+  .join("\n")}
 `
       : "";
 
@@ -299,6 +234,7 @@ ${buildCommonStyle()}
 고객 기본 정보
 ━━━━━━━━━━━━━━━━━━
 
+${customer.name ? `이름: ${customer.name}` : ""}
 생년월일: ${customer.birthDate}
 출생시간: ${customer.birthTime}
 성별: ${customer.gender}
@@ -307,22 +243,15 @@ ${buildCommonStyle()}
 고객 사주 원국
 ━━━━━━━━━━━━━━━━━━
 
-${JSON.stringify(
-  fourPillars,
-  null,
-  2
-)}
+${JSON.stringify(fourPillars, null, 2)}
 
 ━━━━━━━━━━━━━━━━━━
 고객 오행
 ━━━━━━━━━━━━━━━━━━
 
-${JSON.stringify(
-  fiveElements,
-  null,
-  2
-)}
-
+${JSON.stringify(fiveElements, null, 2)}
+${daYunBlock}
+${yearLuckBlock}
 ${
   partner
     ? `
@@ -330,6 +259,7 @@ ${
 상대방 기본 정보
 ━━━━━━━━━━━━━━━━━━
 
+${partner.name ? `이름: ${partner.name}` : ""}
 생년월일: ${partner.birthDate}
 출생시간: ${partner.birthTime}
 성별: ${partner.gender}
@@ -349,28 +279,21 @@ ${buildProductInstruction(productId)}
 최종 지침
 ━━━━━━━━━━━━━━━━━━
 
-위에 제공된 실제 사주 데이터를 기준으로 분석하세요.
-
-특히 궁합 분석에서는 반드시 고객과 상대방의 사주 원국과 오행을 비교하세요.
-
-사주 데이터에 없는 사실을 만들어내지 마세요.
-
-설명만 나열하지 말고,
-
-후킹
-→ 성향 설명
-→ 실제 상황 예시
-→ 해석
-→ 현실적인 조언
-
-의 흐름을 적극적으로 사용하세요.
-
-읽는 사람이
-"아, 그래서 내가 이런 식으로 행동했구나."
-
-라고 느낄 수 있는 결과를 만들어주세요.
-
-마지막에는 기억에 남는 한 문장으로 마무리하세요.
+1. 이 리포트는 반드시 "1. 사주 원국(四柱 原局) 요약"으로 시작하세요.
+   - 1번 섹션에는 연주·월주·일주·시주 네 기둥의 간지와 오행, 오행 분포(목·화·토·금·수의 개수와 강약), 가장 강한 기운과 부족한 기운, 보완 기운과 일상에서 보완하는 방법, 원국을 한 문장으로 요약한 핵심 성향을 모두 담으세요.
+   - 위에 제공된 계산된 사주 원국·오행 데이터를 그대로 근거로 사용하고, 간지나 오행을 바꾸거나 추측하지 마세요.
+   - PDF 첫 페이지에는 원국 표가 자동으로 들어가므로, 본문 1번에서는 표 문법 대신 줄글로 정리하세요.
+2. 2번 이후 섹션은 위 "상품별 작성 지침"의 번호와 제목을 그대로 따라 번호를 이어서 쓰세요.
+   - 섹션을 합치거나 건너뛰지 말고, 지침에 있는 모든 섹션을 빠짐없이 작성하세요.
+   - 각 섹션은 최소 4문단 이상으로 충분히 깊이 있게 작성하세요.
+3. 모든 해석은 1번에서 정리한 사주 원국(간지·오행)을 기점으로 이어서 설명하세요.
+   - 대운·세운·월별 흐름은 제공된 대운 데이터와 세운 기준 연도를 원국에 비추어 설명하세요.
+   - 특정 연도·월의 사건을 단정하지 말고, 시기별 경향과 대비책·실천법으로 풀어주세요.
+4. 페이지 수와 분량에 제한을 두지 마세요. ${spec.targetChars} 분량을 목표로, 중간에 생략하거나 "이하 생략" 같은 표현을 쓰지 마세요.
+5. 사주 데이터에 없는 구체적인 사건을 실제 사실처럼 만들어내지 마세요.
+6. 설명만 나열하지 말고, 후킹 → 성향 설명 → 실제 상황 예시 → 해석 → 현실적인 조언의 흐름을 적극적으로 사용하세요.
+7. 읽는 사람이 "아, 그래서 내가 이런 식으로 행동했구나."라고 느낄 수 있는 결과를 만들어주세요.
+8. 마지막 섹션은 기억에 남는 한 문장으로 마무리하세요.
+9. 번호 제목 형식은 "1. 제목", "2. 제목"처럼 쓰고, Markdown(##, **, 표)은 사용하지 마세요.
 `;
 }
-

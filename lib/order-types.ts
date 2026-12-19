@@ -27,6 +27,15 @@ export type OrderPartner = {
   gender: string;
 };
 
+// 리포트 자동 검증 결과 (생성된 텍스트 + PDF 검증)
+export type ReportValidation = {
+  ok: boolean;
+  issues: string[];
+  pageCount: number;
+  byteLength: number;
+  checkedAt: string;
+};
+
 export type Order = {
   orderNumber: string;
   productId: string;
@@ -48,6 +57,11 @@ export type Order = {
   deliveredAt?: string;
   analysis?: string;
   analysisGeneratedAt?: string;
+  validation?: ReportValidation;
+  reportPageCount?: number;
+  emailSentAt?: string;
+  emailMessageId?: string;
+  receiptEmailSentAt?: string;
 };
 
 export type OrderSummary = {

@@ -4,8 +4,15 @@ import { buildPrompt } from "@/lib/analysis-prompt";
 import { getOrder, updateOrder } from "@/lib/orders";
 import { getOpenAIClient, getOpenAIModel, isOpenAIConfigured } from "@/lib/openai";
 import { buildSajuPdf } from "@/lib/pdf";
-import { calculateSaju } from "@/lib/saju-calc";
+import { REPORT_MAX_OUTPUT_TOKENS, getReportSpec } from "@/lib/report-spec";
+import { validateSajuReport } from "@/lib/report-validation";
+import {
+  calculateDaYun,
+  calculateSaju,
+  getUpcomingYearLuck,
+} from "@/lib/saju-calc";
 import { findProduct, getSiteConfig } from "@/lib/site-config";
+import type { Order } from "@/lib/order-types";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -14,19 +21,19 @@ export const maxDuration = 300;
 type RouteContext = { params: Promise<{ orderNumber: string }> };
 
 /**
- * 접수된 주문 1건에 대해 원클릭으로 AI 리포트를 만들고 PDF로 돌려줍니다.
- * 만들어진 분석문은 주문에 저장되어, 다시 만들지 않고도 볼 수 있습니다.
+ * 접수된 주문 1건에 대해 AI 리포트를 만들고 PDF로 돌려줍니다.
+ *
+ * body:
+ * - format: "pdf"(기본) | "text" | "json"
+ *   - "json"은 검증 결과·PDF(base64)·분석문·갱신된 주문을 함께 돌려줍니다.
+ * - regenerate: true면 저장된 분석문을 버리고 새로 생성합니다.
+ *
+ * 생성된 텍스트와 PDF는 고객에게 보내기 전에 validateSajuReport로 자동 검증하고,
+ * 결과(validation)를 주문 데이터에 저장합니다.
  */
 export async function POST(request: Request, context: RouteContext) {
   const unauthorized = guardAdminRequest(request);
   if (unauthorized) return unauthorized;
-
-  if (!isOpenAIConfigured()) {
-    return NextResponse.json(
-      { error: "OPENAI_API_KEY가 설정되지 않았습니다." },
-      { status: 500 }
-    );
-  }
 
   const { orderNumber } = await context.params;
   const order = await getOrder(decodeURIComponent(orderNumber));
@@ -39,18 +46,36 @@ export async function POST(request: Request, context: RouteContext) {
   }
 
   const body = await request.json().catch(() => ({} as Record<string, unknown>));
-  const format = body?.format === "text" ? "text" : "pdf";
+  const format =
+    body?.format === "text" ? "text" : body?.format === "json" ? "json" : "pdf";
   const regenerate = body?.regenerate === true;
 
   try {
+    const customerSaju = calculateSaju(
+      order.birthDate,
+      order.birthTime,
+      order.gender
+    );
+
+    const partnerSaju =
+      order.partner && order.partner.birthDate
+        ? calculateSaju(
+            order.partner.birthDate,
+            order.partner.birthTime,
+            order.partner.gender
+          )
+        : null;
+
     let result = order.analysis?.trim() || "";
+    let generatedNow = false;
 
     if (!result || regenerate) {
-      const customerSaju = calculateSaju(
-        order.birthDate,
-        order.birthTime,
-        order.gender
-      );
+      if (!isOpenAIConfigured()) {
+        return NextResponse.json(
+          { error: "OPENAI_API_KEY가 설정되지 않았습니다." },
+          { status: 500 }
+        );
+      }
 
       if (!customerSaju) {
         return NextResponse.json(
@@ -59,37 +84,51 @@ export async function POST(request: Request, context: RouteContext) {
         );
       }
 
-      const partnerSaju =
+      const config = await getSiteConfig();
+      const product = findProduct(config, order.productId);
+      const productName = order.productName || product?.name || "사주 분석";
+
+      const daYun = calculateDaYun(order.birthDate, order.birthTime, order.gender);
+      const partnerDaYun =
         order.partner && order.partner.birthDate
-          ? calculateSaju(
+          ? calculateDaYun(
               order.partner.birthDate,
               order.partner.birthTime,
               order.partner.gender
             )
           : null;
-
-      const config = await getSiteConfig();
-      const product = findProduct(config, order.productId);
-      const productName = order.productName || product?.name || "사주 분석";
+      const yearLuck = getUpcomingYearLuck(4);
 
       const prompt = buildPrompt({
         productName,
         productId: order.productId,
         customer: {
+          name: order.customerName,
           birthDate: order.birthDate,
           birthTime: order.birthTime,
           gender: order.gender,
         },
-        partner: order.partner ?? undefined,
+        partner: order.partner
+          ? {
+              name: order.partner.name,
+              birthDate: order.partner.birthDate,
+              birthTime: order.partner.birthTime,
+              gender: order.partner.gender,
+            }
+          : undefined,
         fourPillars: customerSaju.fourPillars,
         fiveElements: customerSaju.fiveElements,
         partnerFourPillars: partnerSaju?.fourPillars,
         partnerFiveElements: partnerSaju?.fiveElements,
+        daYun,
+        partnerDaYun,
+        yearLuck,
       });
 
       const response = await getOpenAIClient().responses.create({
         model: getOpenAIModel(),
         input: prompt,
+        max_output_tokens: REPORT_MAX_OUTPUT_TOKENS,
       });
 
       result = (response.output_text || "").trim();
@@ -101,14 +140,20 @@ export async function POST(request: Request, context: RouteContext) {
         );
       }
 
-      await updateOrder(order.orderNumber, {
-        analysis: result,
-        analysisGeneratedAt: new Date().toISOString(),
-      });
-    }
+      const responseStatus = (response as { status?: string }).status;
+      if (responseStatus && responseStatus !== "completed") {
+        console.warn(
+          "order report generation incomplete",
+          order.orderNumber,
+          responseStatus,
+          JSON.stringify(
+            (response as { incomplete_details?: unknown }).incomplete_details ??
+              null
+          )
+        );
+      }
 
-    if (format === "text") {
-      return NextResponse.json({ ok: true, result });
+      generatedNow = true;
     }
 
     const pdf = buildSajuPdf({
@@ -117,9 +162,62 @@ export async function POST(request: Request, context: RouteContext) {
       birthDate: order.birthDate,
       birthTime: order.birthTime,
       gender: order.gender,
+      customerName: order.customerName,
+      orderNumber: order.orderNumber,
+      generatedAt: new Date().toISOString(),
+      fourPillars: customerSaju?.fourPillars ?? null,
+      fiveElements: customerSaju?.fiveElements ?? null,
+      partnerName: order.partner?.name ?? "",
+      partnerFourPillars: partnerSaju?.fourPillars ?? null,
+      partnerFiveElements: partnerSaju?.fiveElements ?? null,
     });
 
+    const validation = validateSajuReport({
+      text: result,
+      pdf,
+      productId: order.productId,
+      partnerRequired: order.productId === "compatibility",
+    });
+
+    const now = new Date().toISOString();
+    const patch: Partial<Order> = {
+      validation,
+      reportPageCount: validation.pageCount,
+      ...(generatedNow
+        ? { analysis: result, analysisGeneratedAt: now }
+        : order.analysis
+          ? {}
+          : { analysis: result, analysisGeneratedAt: now }),
+    };
+
+    const updated = await updateOrder(order.orderNumber, patch);
+    const orderForResponse: Order = updated ?? {
+      ...order,
+      ...patch,
+    };
+
+    if (format === "text") {
+      return NextResponse.json({
+        ok: validation.ok,
+        result,
+        validation,
+      });
+    }
+
     const fileName = `AI사주_${order.orderNumber}.pdf`;
+
+    if (format === "json") {
+      return NextResponse.json({
+        ok: validation.ok,
+        validation,
+        result,
+        charCount: result.replace(/\s/g, "").length,
+        fileName,
+        pdfBase64: pdf.toString("base64"),
+        order: orderForResponse,
+        spec: { label: getReportSpec(order.productId).label },
+      });
+    }
 
     return new NextResponse(new Uint8Array(pdf), {
       status: 200,
@@ -128,6 +226,11 @@ export async function POST(request: Request, context: RouteContext) {
         "Content-Disposition": `attachment; filename="${encodeURIComponent(fileName)}"`,
         "Cache-Control": "no-store",
         "X-Order-Number": order.orderNumber,
+        "X-Validation-Ok": String(validation.ok),
+        "X-Validation-Page-Count": String(validation.pageCount),
+        "X-Validation-Byte-Length": String(validation.byteLength),
+        "X-Validation-Checked-At": validation.checkedAt,
+        "X-Validation-Issue-Count": String(validation.issues.length),
       },
     });
   } catch (error) {

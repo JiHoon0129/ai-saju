@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { getBankInfo } from "@/lib/bank";
 import { getClientIp, rateLimit, tooManyRequestsResponse } from "@/lib/rate-limit";
-import { createOrder, createOrderNumber } from "@/lib/orders";
+import { createOrder, createOrderNumber, updateOrder } from "@/lib/orders";
+import { sendOrderReceiptEmail } from "@/lib/order-email";
 import { findProduct, getSiteConfig } from "@/lib/site-config";
 
 export const runtime = "nodejs";
@@ -47,10 +48,11 @@ function isValidTime(value: string) {
 
 function isValidContact(value: string) {
   const digits = value.replace(/[^0-9]/g, "");
-  const phoneLike = digits.length >= 9 && digits.length <= 11;
-  const emailLike = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value);
+  return digits.length >= 9 && digits.length <= 11;
+}
 
-  return phoneLike || emailLike;
+function isValidEmail(value: string) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value);
 }
 
 function validatePerson(person: PersonPayload | null | undefined, label: string) {
@@ -144,13 +146,20 @@ export async function POST(request: Request) {
     const contact = text(customer?.contact);
     if (!isValidContact(contact)) {
       return NextResponse.json(
-        { error: "연락처(휴대폰 번호) 또는 이메일을 정확히 입력해주세요." },
+        { error: "연락처(휴대폰 번호)를 정확히 입력해주세요." },
         { status: 400 }
       );
     }
 
+    // 유료 주문은 결과 PDF를 이메일로 보내드리므로 이메일을 필수로 받습니다.
     const email = text(customer?.email);
-    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+    if (!email) {
+      return NextResponse.json(
+        { error: "이메일을 입력해주세요. (리포트 PDF를 받으실 주소)" },
+        { status: 400 }
+      );
+    }
+    if (!isValidEmail(email)) {
       return NextResponse.json(
         { error: "이메일 형식을 확인해주세요." },
         { status: 400 }
@@ -223,6 +232,28 @@ export async function POST(request: Request) {
 
     await notifyOrder({ ...saved } as unknown as Record<string, unknown>);
 
+    // 주문 접수 안내 메일 helper: 발송 설정이 없거나 실패해도 주문 접수는 그대로 유지합니다.
+    let receiptEmailStatus = "smtp_not_configured";
+    try {
+      const mailResult = await sendOrderReceiptEmail(saved, bank);
+      receiptEmailStatus = mailResult.status;
+
+      if (mailResult.status === "sent") {
+        await updateOrder(saved.orderNumber, {
+          receiptEmailSentAt: new Date().toISOString(),
+        });
+      } else if (mailResult.status === "failed") {
+        console.error(
+          "order receipt email failed",
+          saved.orderNumber,
+          mailResult.error
+        );
+      }
+    } catch (error) {
+      receiptEmailStatus = "failed";
+      console.error("order receipt email error", error);
+    }
+
     return NextResponse.json({
       success: true,
       orderNumber,
@@ -231,11 +262,13 @@ export async function POST(request: Request) {
       createdAt: saved.createdAt,
       bank,
       depositorName,
+      email,
+      receiptEmailStatus,
       instructions: [
         `아래 계좌로 ${saved.amount.toLocaleString("ko-KR")}원을 입금해주세요.`,
         `입금자명은 "${depositorName}"으로 보내주세요.`,
         `통장 메모(또는 송금 메모)에 주문번호 ${orderNumber}를 적어주세요.`,
-        "입금이 확인되면 분석을 시작해 결과를 보내드립니다.",
+        "입금이 확인되면 사주 원국을 기점으로 상세 PDF 리포트를 제작·검증한 뒤 입력하신 이메일로 보내드립니다.",
       ],
     });
   } catch (error) {
