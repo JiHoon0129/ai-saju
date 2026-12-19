@@ -1,7 +1,8 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { getOpenAIClient, getOpenAIModel, isOpenAIConfigured } from "@/lib/openai";
 import { getClientIp, rateLimit, tooManyRequestsResponse } from "@/lib/rate-limit";
 import { calculateSaju } from "@/lib/saju-calc";
+import { recordFreeUsage } from "@/lib/usage";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -137,6 +138,16 @@ export async function POST(request: Request) {
         }
       },
     });
+
+    // 무료 분석이 정상적으로 시작된 경우에만, 응답(스트리밍)이 끝난 뒤
+    // 이용 통계를 백그라운드로 기록합니다. 기록 실패는 분석 결과에 영향을 주지 않습니다.
+    try {
+      after(async () => {
+        await recordFreeUsage();
+      });
+    } catch (error) {
+      console.error("saju usage schedule error:", error);
+    }
 
     return new Response(readable, {
       status: 200,

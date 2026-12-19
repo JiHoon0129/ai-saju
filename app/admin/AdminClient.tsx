@@ -3,6 +3,7 @@
 import { useState } from "react";
 import AdminOrders from "./AdminOrders";
 import AdminSettings from "./AdminSettings";
+import AdminUsage from "./AdminUsage";
 import AnalysisTool from "./AnalysisTool";
 
 type Tab = "orders" | "settings" | "analysis";
@@ -54,6 +55,8 @@ export default function AdminPage() {
             {loggingOut ? "로그아웃 중..." : "로그아웃"}
           </button>
         </div>
+
+        <AdminUsage />
 
         <div className="mb-5 grid grid-cols-3 gap-2 rounded-2xl bg-white p-2 shadow-sm">
           {TABS.map((item) => {
