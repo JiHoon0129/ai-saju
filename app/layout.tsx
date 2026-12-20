@@ -12,7 +12,65 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const SITE_URL = "https://ai-saju-lovat.vercel.app";
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
+      name: "다온 사주",
+      alternateName: "AI 사주",
+      url: SITE_URL,
+    },
+    {
+      "@type": "WebApplication",
+      "@id": `${SITE_URL}/#webapp`,
+      name: "다온 사주 · AI 사주 분석",
+      alternateName: "AI 사주",
+      url: SITE_URL,
+      description:
+        "다온 사주 · 2027 신년운세 무료 AI 사주 분석 및 맞춤 PDF 리포트. 생년월일과 태어난 시간을 입력하면 사주 원국과 오행을 계산하고 AI가 알기 쉽게 풀이합니다.",
+      applicationCategory: "LifestyleApplication",
+      applicationSubCategory: "사주·운세",
+      operatingSystem: "Web",
+      browserRequirements: "Requires JavaScript",
+      inLanguage: "ko-KR",
+      isAccessibleForFree: true,
+      offers: {
+        "@type": "Offer",
+        price: "0",
+        priceCurrency: "KRW",
+        description: "무료 AI 사주 분석",
+      },
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+    {
+      "@type": "Service",
+      "@id": `${SITE_URL}/#service`,
+      name: "다온 사주 · 2027 신년운세 무료 AI 사주 분석 및 맞춤 PDF 리포트",
+      serviceType: "무료 AI 사주 분석 및 맞춤 PDF 사주 리포트",
+      description:
+        "생년월일과 태어난 시간을 입력하면 사주 원국과 오행을 계산해 무료 AI 사주 분석을 제공하고, 연애운·재물·직업운·궁합·종합 분석과 2027 신년운세 맞춤 PDF 리포트를 제공합니다.",
+      url: SITE_URL,
+      provider: { "@id": `${SITE_URL}/#organization` },
+      areaServed: { "@type": "Country", name: "대한민국" },
+      availableChannel: {
+        "@type": "ServiceChannel",
+        serviceUrl: SITE_URL,
+      },
+    },
+  ],
+};
+
+const structuredDataJson = JSON.stringify(structuredData).replace(/</g, "\\u003c");
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  alternates: {
+    canonical: "/",
+  },
   title: {
     default: "AI 사주 | 생년월일로 보는 나의 사주 분석",
     template: "%s | AI 사주",
@@ -36,6 +94,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "ko_KR",
+    url: SITE_URL,
     siteName: "AI 사주",
     title: "AI 사주 | 생년월일로 보는 나의 사주 분석",
     description:
@@ -59,7 +118,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="ko"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: structuredDataJson }}
+        />
+        {children}
+      </body>
     </html>
   );
 }

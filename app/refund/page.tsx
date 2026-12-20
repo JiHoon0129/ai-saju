@@ -1,3 +1,23 @@
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "환불정책",
+  description:
+    "다온 사주 AI 사주 분석 및 2027 신년운세 맞춤 PDF 리포트의 환불 기준과 절차를 안내합니다.",
+  alternates: {
+    canonical: "/refund",
+  },
+  openGraph: {
+    type: "website",
+    locale: "ko_KR",
+    url: "/refund",
+    siteName: "AI 사주",
+    title: "환불정책 | AI 사주",
+    description:
+      "다온 사주 AI 사주 분석 및 2027 신년운세 맞춤 PDF 리포트의 환불 기준과 절차를 안내합니다.",
+  },
+};
+
 const RefundPage = () => {
   return (
     <main className="min-h-screen bg-white px-5 py-10 text-gray-900">
