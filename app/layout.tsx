@@ -110,6 +110,11 @@ export const metadata: Metadata = {
     index: true,
     follow: true,
   },
+  verification: {
+    other: {
+      "naver-site-verification": "5e9e4b7d7ed153314a73708c99627ab0bf1eab8d",
+    },
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
