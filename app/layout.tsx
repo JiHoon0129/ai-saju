@@ -111,6 +111,7 @@ export const metadata: Metadata = {
     follow: true,
   },
   verification: {
+    google: "3LcNLyzMOtda5iUJBGbvaW0wwnqaaTT-becIXIlq-xI",
     other: {
       "naver-site-verification": "5e9e4b7d7ed153314a73708c99627ab0bf1eab8d",
     },
