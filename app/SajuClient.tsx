@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { formatPrice } from "@/lib/admin-products";
 import { formatBankAccount } from "@/lib/bank";
+import { BUSINESS_INFO, BUSINESS_NAME_LINE } from "@/lib/business-info";
 import type { PublicProduct, PublicSiteConfig } from "@/lib/site-types";
 
 const LAST_ORDER_STORAGE_KEY = "ai_saju_last_order_v1";
@@ -567,7 +568,7 @@ export default function Home({ settings }: { settings: PublicSiteConfig }) {
             <button
               onClick={() => setStep("home")}
               className="group flex items-center gap-3 sm:gap-4"
-              aria-label="AI 사주 홈"
+              aria-label={`${BUSINESS_INFO.brandName} 홈`}
             >
               <span className="flex h-11 w-11 items-center justify-center rounded-full border border-[#d8b46a]/60 bg-[#0b1019]/70 text-lg text-[#e7c982] shadow-[0_0_25px_rgba(216,180,106,0.12)] backdrop-blur-md transition group-hover:border-[#e7c982]">
                 ☯
@@ -713,13 +714,35 @@ export default function Home({ settings }: { settings: PublicSiteConfig }) {
               ))}
             </div>
 
-            <div className="mt-8 flex flex-wrap justify-center gap-x-5 gap-y-2 text-[10px] text-white/30">
-              <a href="/orders" className="hover:text-[#d8b46a]">내 주문조회</a>
-              <button onClick={() => { setLegalPage("terms"); setStep("legal"); }} className="hover:text-[#d8b46a]">이용약관</button>
-              <button onClick={() => { setLegalPage("privacy"); setStep("legal"); }} className="hover:text-[#d8b46a]">개인정보처리방침</button>
-              <button onClick={() => { setLegalPage("refund"); setStep("legal"); }} className="hover:text-[#d8b46a]">환불정책</button>
-              <button onClick={() => { setLegalPage("business"); setStep("legal"); }} className="hover:text-[#d8b46a]">사업자 정보</button>
-            </div>
+            {/* Footer: 법적 안내 + 사업자 정보 (클릭 없이 바로 표시) */}
+            <footer className="mt-10 w-full border-t border-white/10 pb-2 pt-7 text-center">
+              <div className="flex flex-wrap justify-center gap-x-5 gap-y-2 text-[11px] text-white/45 sm:text-xs">
+                <a href="/orders" className="hover:text-[#d8b46a]">내 주문조회</a>
+                <button onClick={() => { setLegalPage("terms"); setStep("legal"); }} className="hover:text-[#d8b46a]">이용약관</button>
+                <button onClick={() => { setLegalPage("privacy"); setStep("legal"); }} className="hover:text-[#d8b46a]">개인정보처리방침</button>
+                <button onClick={() => { setLegalPage("refund"); setStep("legal"); }} className="hover:text-[#d8b46a]">환불정책</button>
+                <button onClick={() => { setLegalPage("business"); setStep("legal"); }} className="hover:text-[#d8b46a]">사업자 정보</button>
+              </div>
+
+              <div className="mt-5 space-y-1.5 text-[11px] leading-5 text-white/60 sm:text-xs sm:leading-6">
+                <p className="text-[13px] font-semibold tracking-[0.04em] text-[#e7c982]/95 sm:text-sm">
+                  {BUSINESS_NAME_LINE}
+                </p>
+                <p className="break-keep">
+                  <span className="text-white/35">대표자</span> {BUSINESS_INFO.representative}
+                  <span className="mx-2 text-white/15">|</span>
+                  <span className="text-white/35">사업자등록번호</span> {BUSINESS_INFO.registrationNumber}
+                  <span className="mx-2 text-white/15">|</span>
+                  <span className="text-white/35">간이과세자</span>
+                </p>
+                <p className="break-keep">
+                  <span className="text-white/35">사업장 소재지</span> {BUSINESS_INFO.address}
+                </p>
+                <p className="break-keep">
+                  <span className="text-white/35">업태 · 종목</span> {BUSINESS_INFO.businessType} · {BUSINESS_INFO.businessItem}
+                </p>
+              </div>
+            </footer>
           </div>
         </section>
       )}
@@ -1093,7 +1116,7 @@ export default function Home({ settings }: { settings: PublicSiteConfig }) {
             </div>
 
             <div className="mb-5 rounded-2xl border border-white/[0.05] bg-white/[0.02] p-4 text-center text-[11px] leading-5 text-white/30">
-              AI 사주는 전통 사주 해석을 참고한 콘텐츠로, 중요한 의사결정의 유일한 근거로 사용하지 마세요.
+              다온 사주는 전통 사주 해석을 참고한 콘텐츠로, 중요한 의사결정의 유일한 근거로 사용하지 마세요.
             </div>
 
             <div className="grid gap-2.5 sm:grid-cols-2">
@@ -1656,7 +1679,7 @@ export default function Home({ settings }: { settings: PublicSiteConfig }) {
                         copyText(
                           "summary",
                           [
-                            "[AI 사주 주문 안내]",
+                            "[다온 사주 주문 안내]",
                             `주문번호: ${orderResult.orderNumber}`,
                             `상품: ${orderResult.productName} / ${formatPrice(orderResult.amount)}`,
                             `입금계좌: ${orderResult.bank.bankName} ${formatBankAccount(orderResult.bank.accountNumber)} (예금주: ${orderResult.bank.accountHolder})`,
@@ -1732,7 +1755,7 @@ export default function Home({ settings }: { settings: PublicSiteConfig }) {
             <button onClick={() => setStep("home")} className="mb-8 text-sm text-white/45 hover:text-[#e7c982]">← 홈으로</button>
             <div className="mb-10 text-center">
               <p className="text-xs font-semibold tracking-[0.22em] text-[#d8b46a]">SERVICE</p>
-              <h2 className="mt-3 text-3xl font-semibold text-white sm:text-4xl">AI 사주 서비스 소개</h2>
+              <h2 className="mt-3 text-3xl font-semibold text-white sm:text-4xl">다온 사주 서비스 소개</h2>
               <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-white/45">
                 생년월일과 태어난 시간을 바탕으로 사주 원국과 오행을 확인하고 AI가 이해하기 쉬운 형태로 내용을 정리합니다.
               </p>
@@ -1756,7 +1779,7 @@ export default function Home({ settings }: { settings: PublicSiteConfig }) {
             <div className="mt-5 rounded-[26px] border border-[#d8b46a]/20 bg-white/[0.035] p-5 sm:p-6">
               <h3 className="text-lg font-semibold text-[#f0d18a]">이용 전 안내</h3>
               <p className="mt-3 text-sm leading-7 text-white/50">
-                AI 사주 결과는 전통적인 사주 해석을 참고한 콘텐츠이며 미래를 확정적으로 예측하는 자료가 아닙니다.
+                다온 사주 결과는 전통적인 사주 해석을 참고한 콘텐츠이며 미래를 확정적으로 예측하는 자료가 아닙니다.
               </p>
             </div>
           </div>
@@ -1832,7 +1855,7 @@ export default function Home({ settings }: { settings: PublicSiteConfig }) {
               </p>
 
               <p className="mt-2 text-sm leading-6 text-white/45">
-                AI 사주 결과는 전통적인 사주 해석을 참고한 콘텐츠이며,
+                다온 사주 결과는 전통적인 사주 해석을 참고한 콘텐츠이며,
                 미래를 확정적으로 예측하거나 중요한 의사결정을 대신하는 자료가 아닙니다.
               </p>
             </div>
@@ -1881,10 +1904,10 @@ export default function Home({ settings }: { settings: PublicSiteConfig }) {
               ))}
             </div>
             <div className="rounded-[28px] border border-[#d8b46a]/20 bg-white/[0.035] p-6 sm:p-8">
-              {legalPage === "terms" && <div><h2 className="text-2xl font-semibold text-white">이용약관</h2><div className="mt-6 space-y-5 text-sm leading-7 text-white/50"><p><b className="text-[#e7c982]">제1조 목적</b><br/>본 약관은 AI 사주 서비스의 이용과 관련한 기본적인 사항을 정하는 것을 목적으로 합니다.</p><p><b className="text-[#e7c982]">제2조 서비스의 성격</b><br/>본 서비스는 사주 해석을 참고한 AI 콘텐츠를 제공합니다. 결과는 오락 및 참고 목적이며 특정 미래를 보장하지 않습니다.</p><p><b className="text-[#e7c982]">제3조 유료 서비스</b><br/>유료 서비스는 계좌이체(무통장입금)로 주문을 접수하며, 상품 내용과 가격은 주문 화면에 표시합니다. 입금이 확인된 후 분석이 시작됩니다.</p></div></div>}
+              {legalPage === "terms" && <div><h2 className="text-2xl font-semibold text-white">이용약관</h2><div className="mt-6 space-y-5 text-sm leading-7 text-white/50"><p><b className="text-[#e7c982]">제1조 목적</b><br/>본 약관은 다온 사주 서비스의 이용과 관련한 기본적인 사항을 정하는 것을 목적으로 합니다.</p><p><b className="text-[#e7c982]">제2조 서비스의 성격</b><br/>본 서비스는 사주 해석을 참고한 AI 콘텐츠를 제공합니다. 결과는 오락 및 참고 목적이며 특정 미래를 보장하지 않습니다.</p><p><b className="text-[#e7c982]">제3조 유료 서비스</b><br/>유료 서비스는 계좌이체(무통장입금)로 주문을 접수하며, 상품 내용과 가격은 주문 화면에 표시합니다. 입금이 확인된 후 분석이 시작됩니다.</p></div></div>}
               {legalPage === "privacy" && <div><h2 className="text-2xl font-semibold text-white">개인정보처리방침</h2><div className="mt-6 space-y-5 text-sm leading-7 text-white/50"><p><b className="text-[#e7c982]">수집 항목</b><br/>사주 분석에 필요한 생년월일·태어난 시간·성별, 주문 접수를 위한 이름·연락처·이메일·입금자명을 수집합니다.</p><p><b className="text-[#e7c982]">이용 목적</b><br/>사주 분석 제공, 주문·입금 확인, 결과 발송, 서비스 운영 및 문의 응대를 위한 목적으로 사용합니다.</p><p><b className="text-[#e7c982]">보관 및 파기</b><br/>실제 운영 시 항목별 보관 기간과 파기 절차를 법령 및 서비스 정책에 맞게 확정합니다.</p></div></div>}
               {legalPage === "refund" && <div><h2 className="text-2xl font-semibold text-white">환불정책</h2><div className="mt-6 space-y-5 text-sm leading-7 text-white/50"><p><b className="text-[#e7c982]">입금 전</b><br/>상품 내용과 가격을 확인한 후 주문할 수 있으며, 입금 전에는 주문을 취소할 수 있습니다.</p><p><b className="text-[#e7c982]">입금 후</b><br/>분석이 시작되기 전까지는 환불이 가능합니다. 분석이 시작된 이후에는 디지털 콘텐츠 제공이 개시된 것으로 보아 환불이 제한될 수 있으며, 이 경우 주문 화면과 주문 안내에 명확히 표시합니다.</p></div></div>}
-              {legalPage === "business" && <div><h2 className="text-2xl font-semibold text-white">사업자 정보</h2><div className="mt-6 rounded-2xl border border-white/[0.06] bg-[#0a1019] p-5 text-sm leading-8 text-white/45"><p>상호: <span className="text-white/70">실제 사업자 등록 후 입력</span></p><p>대표자: <span className="text-white/70">실제 사업자 등록 후 입력</span></p><p>사업자등록번호: <span className="text-white/70">실제 사업자 등록 후 입력</span></p><p>사업장 주소: <span className="text-white/70">실제 사업자 등록 후 입력</span></p><p>고객센터: <span className="text-white/70">실제 운영 연락처 연결</span></p></div></div>}
+              {legalPage === "business" && <div><h2 className="text-2xl font-semibold text-white">사업자 정보</h2><div className="mt-6 rounded-2xl border border-white/[0.06] bg-[#0a1019] p-5 text-sm leading-8 text-white/45"><p>브랜드명: <span className="text-white/70">{BUSINESS_INFO.brandName}</span></p><p>상호: <span className="text-white/70">{BUSINESS_INFO.operatorName} ({BUSINESS_INFO.taxType})</span></p><p>대표자: <span className="text-white/70">{BUSINESS_INFO.representative}</span></p><p>사업자등록번호: <span className="text-white/70">{BUSINESS_INFO.registrationNumber}</span></p><p>사업장 소재지: <span className="text-white/70">{BUSINESS_INFO.address}</span></p><p>업태 / 종목: <span className="text-white/70">{BUSINESS_INFO.businessType} / {BUSINESS_INFO.businessItem}</span></p><p>개업일: <span className="text-white/70">{BUSINESS_INFO.openedAt}</span></p><p>고객센터: <span className="text-white/70">사이트 상단 고객센터 메뉴 또는 주문 안내 문자 회신</span></p></div></div>}
             </div>
           </div>
         </section>

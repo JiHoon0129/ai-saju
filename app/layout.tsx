@@ -72,8 +72,8 @@ export const metadata: Metadata = {
     canonical: "/",
   },
   title: {
-    default: "AI 사주 | 생년월일로 보는 나의 사주 분석",
-    template: "%s | AI 사주",
+    default: "다온 사주 | 생년월일로 보는 나의 사주 분석",
+    template: "%s | 다온 사주",
   },
   description:
     "생년월일과 태어난 시간을 입력하면 사주 원국과 오행을 계산하고 AI가 알기 쉽게 풀이해 드립니다. 무료 사주 맛보기부터 연애운·재물운·직업운·궁합·종합 분석까지.",
@@ -89,20 +89,20 @@ export const metadata: Metadata = {
     "사주 원국",
     "오행",
   ],
-  applicationName: "AI 사주",
-  authors: [{ name: "AI 사주" }],
+  applicationName: "다온 사주",
+  authors: [{ name: "다온 사주" }],
   openGraph: {
     type: "website",
     locale: "ko_KR",
     url: SITE_URL,
-    siteName: "AI 사주",
-    title: "AI 사주 | 생년월일로 보는 나의 사주 분석",
+    siteName: "다온 사주",
+    title: "다온 사주 | 생년월일로 보는 나의 사주 분석",
     description:
       "생년월일과 태어난 시간으로 사주 원국과 오행을 확인하고, AI가 이해하기 쉽게 풀이해 드립니다.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "AI 사주 | 생년월일로 보는 나의 사주 분석",
+    title: "다온 사주 | 생년월일로 보는 나의 사주 분석",
     description:
       "생년월일과 태어난 시간으로 사주 원국과 오행을 확인하고, AI가 이해하기 쉽게 풀이해 드립니다.",
   },

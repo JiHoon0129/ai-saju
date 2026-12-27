@@ -28,7 +28,7 @@ function defaultProducts(): ProductConfig[] {
 
 export function defaultSiteConfig(): SiteConfig {
   return {
-    siteTitle: "AI 사주",
+    siteTitle: "다온 사주",
     siteSubtitle: "당신의 사주에 담긴\n인생의 이야기를 확인해보세요.",
     tagline: "AI가 풀어주는 당신의 운명",
     heroDescription:
@@ -89,8 +89,11 @@ export function normalizeSiteConfig(raw: unknown): SiteConfig {
     };
   });
 
+  // 기존 저장값이 이전 브랜드명("AI 사주")이면 "다온 사주"로 옮겨 표시합니다.
+  const savedSiteTitle = value.siteTitle === "AI 사주" ? base.siteTitle : value.siteTitle;
+
   return {
-    siteTitle: cleanText(value.siteTitle, base.siteTitle, 30),
+    siteTitle: cleanText(savedSiteTitle, base.siteTitle, 30),
     siteSubtitle: cleanText(value.siteSubtitle, base.siteSubtitle, 160),
     tagline: cleanText(value.tagline, base.tagline, 60),
     heroDescription: cleanText(value.heroDescription, base.heroDescription, 200),

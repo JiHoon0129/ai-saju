@@ -447,7 +447,7 @@ export default function OrdersClient({
         <Link
           href="/"
           className="group flex items-center gap-3"
-          aria-label="AI 사주 홈"
+          aria-label={`${siteTitle} 홈`}
         >
           <span className="flex h-10 w-10 items-center justify-center rounded-full border border-[#d8b46a]/60 bg-[#0b1019]/70 text-base text-[#e7c982] transition group-hover:border-[#e7c982]">
             ☯
