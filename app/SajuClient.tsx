@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { formatPrice } from "@/lib/admin-products";
 import { formatBankAccount } from "@/lib/bank";
 import { BUSINESS_INFO, BUSINESS_NAME_LINE } from "@/lib/business-info";
+import { GUIDE_PAGES } from "@/lib/seo";
 import type { PublicProduct, PublicSiteConfig } from "@/lib/site-types";
 
 const LAST_ORDER_STORAGE_KEY = "ai_saju_last_order_v1";
@@ -245,6 +247,19 @@ export default function Home({ settings }: { settings: PublicSiteConfig }) {
       }
     } catch (error) {
       console.error("last order restore error", error);
+    }
+  }, []);
+
+  // 운세 가이드 랜딩 페이지의 "무료 사주 맛보기" CTA(/?start=1)로 들어오면 바로 입력 화면을 엽니다.
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("start") === "1") {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setStep("input");
+      }
+    } catch (error) {
+      console.error("start param parse error", error);
     }
   }, []);
 
@@ -583,6 +598,7 @@ export default function Home({ settings }: { settings: PublicSiteConfig }) {
               <button onClick={() => setStep("products")} className="transition hover:text-[#e8cc8d]">상품 안내</button>
               <button onClick={() => setStep("guide")} className="transition hover:text-[#e8cc8d]">이용안내</button>
               <button onClick={() => setStep("support")} className="transition hover:text-[#e8cc8d]">고객센터</button>
+              <a href="#saju-guides" className="transition hover:text-[#e8cc8d]">운세 가이드</a>
               <a href="/orders" className="text-[#e8cc8d] transition hover:text-white">내 주문조회</a>
             </nav>
 
@@ -714,9 +730,43 @@ export default function Home({ settings }: { settings: PublicSiteConfig }) {
               ))}
             </div>
 
+            {/* 운세 가이드: SEO 랜딩 페이지 내부 링크 */}
+            <section id="saju-guides" className="mt-10 w-full max-w-5xl scroll-mt-6 border-t border-white/10 pt-8">
+              <div className="flex flex-col items-center justify-between gap-2 sm:flex-row">
+                <div className="text-center sm:text-left">
+                  <p className="text-[11px] font-semibold tracking-[0.22em] text-[#d8b46a]">SAJU GUIDE</p>
+                  <h2 className="mt-1.5 text-xl font-semibold text-white sm:text-2xl">운세 가이드</h2>
+                </div>
+                <p className="break-keep text-center text-[11px] leading-5 text-white/40 sm:text-right sm:text-xs">
+                  2027 신년운세·띠별 운세·궁합·재물·직업운을 참고 자료로 읽어 보세요.
+                </p>
+              </div>
+              <div className="mt-5 grid w-full grid-cols-2 gap-3 lg:grid-cols-4">
+                {GUIDE_PAGES.map((page) => (
+                  <Link
+                    key={page.href}
+                    href={page.href}
+                    className="group rounded-2xl border border-[#d8b46a]/20 bg-[#08101b]/55 p-4 text-left backdrop-blur-md transition hover:border-[#e7c982]/60 hover:bg-[#0b1420]/80"
+                  >
+                    <span className="flex h-9 w-9 items-center justify-center rounded-full border border-[#d8b46a]/45 bg-[#d8b46a]/[0.06] text-base text-[#e7c982]">
+                      {page.icon}
+                    </span>
+                    <p className="mt-3 text-sm font-semibold text-white group-hover:text-[#ead29a]">
+                      {page.label}
+                    </p>
+                    <p className="mt-1 break-keep text-[11px] leading-5 text-white/45">{page.short}</p>
+                  </Link>
+                ))}
+              </div>
+            </section>
+
             {/* Footer: 법적 안내 + 사업자 정보 (클릭 없이 바로 표시) */}
             <footer className="mt-10 w-full border-t border-white/10 pb-2 pt-7 text-center">
               <div className="flex flex-wrap justify-center gap-x-5 gap-y-2 text-[11px] text-white/45 sm:text-xs">
+                <a href="/2027-saju" className="hover:text-[#d8b46a]">2027 신년운세</a>
+                <a href="/zodiac" className="hover:text-[#d8b46a]">띠별 운세</a>
+                <a href="/compatibility" className="hover:text-[#d8b46a]">사주 궁합</a>
+                <a href="/wealth-career" className="hover:text-[#d8b46a]">재물·직업운</a>
                 <a href="/orders" className="hover:text-[#d8b46a]">내 주문조회</a>
                 <button onClick={() => { setLegalPage("terms"); setStep("legal"); }} className="hover:text-[#d8b46a]">이용약관</button>
                 <button onClick={() => { setLegalPage("privacy"); setStep("legal"); }} className="hover:text-[#d8b46a]">개인정보처리방침</button>

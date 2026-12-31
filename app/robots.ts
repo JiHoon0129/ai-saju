@@ -6,7 +6,14 @@ export default function robots(): MetadataRoute.Robots {
   return {
     rules: {
       userAgent: "*",
-      allow: ["/", "/refund"],
+      allow: [
+        "/",
+        "/2027-saju",
+        "/zodiac",
+        "/compatibility",
+        "/wealth-career",
+        "/refund",
+      ],
       disallow: ["/admin", "/api/", "/payment/"],
     },
     sitemap: `${SITE_URL}/sitemap.xml`,
