@@ -785,6 +785,9 @@ export default function Home({ settings }: { settings: PublicSiteConfig }) {
                   <span className="mx-2 text-white/15">|</span>
                   <span className="text-white/35">간이과세자</span>
                 </p>
+                <p className="break-keep">
+                  <span className="text-white/35">사업장 소재지</span> {BUSINESS_INFO.address}
+                </p>
               </div>
             </footer>
           </div>
@@ -1951,7 +1954,7 @@ export default function Home({ settings }: { settings: PublicSiteConfig }) {
               {legalPage === "terms" && <div><h2 className="text-2xl font-semibold text-white">이용약관</h2><div className="mt-6 space-y-5 text-sm leading-7 text-white/50"><p><b className="text-[#e7c982]">제1조 목적</b><br/>본 약관은 다온 사주 서비스의 이용과 관련한 기본적인 사항을 정하는 것을 목적으로 합니다.</p><p><b className="text-[#e7c982]">제2조 서비스의 성격</b><br/>본 서비스는 사주 해석을 참고한 AI 콘텐츠를 제공합니다. 결과는 오락 및 참고 목적이며 특정 미래를 보장하지 않습니다.</p><p><b className="text-[#e7c982]">제3조 유료 서비스</b><br/>유료 서비스는 계좌이체(무통장입금)로 주문을 접수하며, 상품 내용과 가격은 주문 화면에 표시합니다. 입금이 확인된 후 분석이 시작됩니다.</p></div></div>}
               {legalPage === "privacy" && <div><h2 className="text-2xl font-semibold text-white">개인정보처리방침</h2><div className="mt-6 space-y-5 text-sm leading-7 text-white/50"><p><b className="text-[#e7c982]">수집 항목</b><br/>사주 분석에 필요한 생년월일·태어난 시간·성별, 주문 접수를 위한 이름·연락처·이메일·입금자명을 수집합니다.</p><p><b className="text-[#e7c982]">이용 목적</b><br/>사주 분석 제공, 주문·입금 확인, 결과 발송, 서비스 운영 및 문의 응대를 위한 목적으로 사용합니다.</p><p><b className="text-[#e7c982]">보관 및 파기</b><br/>실제 운영 시 항목별 보관 기간과 파기 절차를 법령 및 서비스 정책에 맞게 확정합니다.</p></div></div>}
               {legalPage === "refund" && <div><h2 className="text-2xl font-semibold text-white">환불정책</h2><div className="mt-6 space-y-5 text-sm leading-7 text-white/50"><p><b className="text-[#e7c982]">입금 전</b><br/>상품 내용과 가격을 확인한 후 주문할 수 있으며, 입금 전에는 주문을 취소할 수 있습니다.</p><p><b className="text-[#e7c982]">입금 후</b><br/>분석이 시작되기 전까지는 환불이 가능합니다. 분석이 시작된 이후에는 디지털 콘텐츠 제공이 개시된 것으로 보아 환불이 제한될 수 있으며, 이 경우 주문 화면과 주문 안내에 명확히 표시합니다.</p></div></div>}
-              {legalPage === "business" && <div><h2 className="text-2xl font-semibold text-white">사업자 정보</h2><div className="mt-6 rounded-2xl border border-white/[0.06] bg-[#0a1019] p-5 text-sm leading-8 text-white/45"><p>브랜드명: <span className="text-white/70">{BUSINESS_INFO.brandName}</span></p><p>상호: <span className="text-white/70">{BUSINESS_INFO.operatorName} ({BUSINESS_INFO.taxType})</span></p><p>대표자: <span className="text-white/70">{BUSINESS_INFO.representative}</span></p><p>사업자등록번호: <span className="text-white/70">{BUSINESS_INFO.registrationNumber}</span></p></div></div>}
+              {legalPage === "business" && <div><h2 className="text-2xl font-semibold text-white">사업자 정보</h2><div className="mt-6 rounded-2xl border border-white/[0.06] bg-[#0a1019] p-5 text-sm leading-8 text-white/45"><p>브랜드명: <span className="text-white/70">{BUSINESS_INFO.brandName}</span></p><p>상호: <span className="text-white/70">{BUSINESS_INFO.operatorName} ({BUSINESS_INFO.taxType})</span></p><p>대표자: <span className="text-white/70">{BUSINESS_INFO.representative}</span></p><p>사업자등록번호: <span className="text-white/70">{BUSINESS_INFO.registrationNumber}</span></p><p>사업장 소재지: <span className="text-white/70">{BUSINESS_INFO.address}</span></p></div></div>}
             </div>
           </div>
         </section>

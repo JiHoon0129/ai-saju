@@ -243,6 +243,9 @@ export function LandingFooter() {
               <span className="mx-2 text-white/15">|</span>
               <span className="text-white/35">간이과세자</span>
             </p>
+            <p className="break-keep">
+              <span className="text-white/35">사업장 소재지</span> {BUSINESS_INFO.address}
+            </p>
           </div>
           <p className="mx-auto mt-5 max-w-2xl break-keep text-[11px] leading-5 text-white/35">
             다온 사주의 모든 운세 콘텐츠는 전통 사주 해석을 참고한 정보로, 미래를 확정적으로
