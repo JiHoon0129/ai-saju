@@ -3,6 +3,7 @@ import "server-only";
 import type { Order, OrderStatus, ReportValidation } from "@/lib/order-types";
 import { ORDER_STATUS_LABELS } from "@/lib/order-types";
 import { calculateSaju, type FiveElements, type FourPillars } from "@/lib/saju-calc";
+import { getDownloadStatus } from "@/lib/download-policy";
 
 // 고객용 "내 주문조회 / PDF 다시보기" 공용 로직.
 // 주문번호 + 주문 시 입력한 연락처(휴대폰 숫자 또는 이메일)가 모두 일치할 때만
@@ -99,6 +100,10 @@ export type OrderLookupResult = {
   reportReady: boolean;
   canDownloadPdf: boolean;
   emailed: boolean;
+  /** PDF 다운로드 기한 (기본 90일) */
+  downloadExpiresAt: string;
+  downloadExpired: boolean;
+  downloadDaysRemaining: number;
   analysis: string | null;
   fourPillars: FourPillars | null;
   fiveElements: FiveElements | null;
@@ -133,6 +138,7 @@ export function getPublicValidation(
 export function buildOrderLookupResult(order: Order): OrderLookupResult {
   const reportReady = isReportPublic(order);
   const status = order.status;
+  const download = getDownloadStatus(order);
 
   const stage: 1 | 2 | 3 =
     status === "awaiting_deposit"
@@ -173,8 +179,11 @@ export function buildOrderLookupResult(order: Order): OrderLookupResult {
     customerNameMasked: maskName(order.customerName),
     validation: getPublicValidation(order.validation),
     reportReady,
-    canDownloadPdf: reportReady,
+    canDownloadPdf: reportReady && !download.expired,
     emailed: Boolean(order.emailSentAt),
+    downloadExpiresAt: download.expiresAt,
+    downloadExpired: download.expired,
+    downloadDaysRemaining: download.daysRemaining,
     analysis: reportReady ? order.analysis?.trim() || null : null,
     fourPillars,
     fiveElements,

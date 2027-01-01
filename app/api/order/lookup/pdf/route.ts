@@ -11,6 +11,7 @@ import {
 import { buildSajuPdf } from "@/lib/pdf";
 import { getClientIp, rateLimit, tooManyRequestsResponse } from "@/lib/rate-limit";
 import { calculateSaju } from "@/lib/saju-calc";
+import { getDownloadStatus } from "@/lib/download-policy";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -116,6 +117,19 @@ export async function POST(request: Request) {
             "리포트가 오류 검증을 통과하지 못해 아직 다운로드할 수 없습니다. 재제작이 끝난 뒤 다시 시도해 주세요.",
         },
         409
+      );
+    }
+
+    const download = getDownloadStatus(order);
+
+    if (download.expired) {
+      return jsonResponse(
+        {
+          error: "다운로드 기한이 만료되었습니다. 고객 문의로 재발급을 요청해 주세요.",
+          code: "DOWNLOAD_EXPIRED",
+          downloadExpiresAt: download.expiresAt,
+        },
+        410
       );
     }
 

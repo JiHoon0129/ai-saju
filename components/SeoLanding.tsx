@@ -2,6 +2,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { BUSINESS_INFO, BUSINESS_NAME_LINE } from "@/lib/business-info";
 import { GUIDE_PAGES, type FaqItem, type GuideHref } from "@/lib/seo";
+import RecentOrders from "@/components/RecentOrders";
+import AuthNav from "@/components/AuthNav";
 
 function BrandMark() {
   return (
@@ -37,18 +39,27 @@ export function LandingHeader({ active }: { active?: GuideHref }) {
               </Link>
             ))}
             <Link
+              href="/support"
+              className="transition hover:text-[#e8cc8d]"
+            >
+              고객 문의
+            </Link>
+            <Link
               href="/?start=1"
               className="rounded-full border border-[#d8b46a]/50 bg-[#0a1019]/60 px-4 py-1.5 text-xs font-semibold text-[#ead29a] transition hover:border-[#e8cc8d] hover:bg-[#151b25]/75"
             >
               무료 사주 보기
             </Link>
           </nav>
-          <Link
-            href="/?start=1"
-            className="rounded-full border border-[#d8b46a]/50 bg-[#0a1019]/60 px-3.5 py-1.5 text-[11px] font-semibold text-[#ead29a] transition hover:border-[#e8cc8d] lg:hidden"
-          >
-            무료 사주 보기
-          </Link>
+          <div className="flex items-center gap-2">
+            <AuthNav className="hidden sm:inline-flex" />
+            <Link
+              href="/?start=1"
+              className="rounded-full border border-[#d8b46a]/50 bg-[#0a1019]/60 px-3.5 py-1.5 text-[11px] font-semibold text-[#ead29a] transition hover:border-[#e8cc8d] lg:hidden"
+            >
+              무료 사주 보기
+            </Link>
+          </div>
         </div>
         <nav
           className="mt-3 flex gap-2 overflow-x-auto pb-0.5 text-[11px] font-medium text-white/70 lg:hidden"
@@ -67,6 +78,24 @@ export function LandingHeader({ active }: { active?: GuideHref }) {
               {page.label}
             </Link>
           ))}
+          <Link
+            href="/support"
+            className="shrink-0 rounded-full border border-white/10 px-3 py-1.5 text-white/60 transition hover:border-[#d8b46a]/50 hover:text-[#ead29a]"
+          >
+            고객 문의
+          </Link>
+          <Link
+            href="/mypage"
+            className="shrink-0 rounded-full border border-white/10 px-3 py-1.5 text-white/60 transition hover:border-[#d8b46a]/50 hover:text-[#ead29a]"
+          >
+            마이페이지
+          </Link>
+          <Link
+            href="/login"
+            className="shrink-0 rounded-full border border-white/10 px-3 py-1.5 text-white/60 transition hover:border-[#d8b46a]/50 hover:text-[#ead29a]"
+          >
+            로그인
+          </Link>
           <Link
             href="/"
             className="shrink-0 rounded-full border border-white/10 px-3 py-1.5 text-white/60 transition hover:border-[#d8b46a]/50 hover:text-[#ead29a]"
@@ -224,6 +253,21 @@ export function LandingFooter() {
               <Link href="/orders" className="hover:text-[#d8b46a]">
                 내 주문조회
               </Link>
+              <Link href="/support" className="hover:text-[#d8b46a]">
+                고객 문의
+              </Link>
+              <Link href="/mypage" className="hover:text-[#d8b46a]">
+                마이페이지
+              </Link>
+              <Link href="/login" className="hover:text-[#d8b46a]">
+                로그인
+              </Link>
+              <Link href="/terms" className="hover:text-[#d8b46a]">
+                이용약관
+              </Link>
+              <Link href="/privacy" className="hover:text-[#d8b46a]">
+                개인정보 처리방침
+              </Link>
               <Link href="/refund" className="hover:text-[#d8b46a]">
                 환불정책
               </Link>
@@ -273,6 +317,9 @@ export function LandingShell({
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: json }} />
       <LandingHeader active={active} />
       <main className="mx-auto w-full max-w-4xl flex-1 px-5 py-8 sm:px-8 sm:py-12">{children}</main>
+      <div className="mx-auto w-full max-w-4xl px-5 pb-10 sm:px-8">
+        <RecentOrders compact />
+      </div>
       <LandingFooter />
     </div>
   );

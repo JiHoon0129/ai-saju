@@ -62,6 +62,13 @@ export type Order = {
   emailSentAt?: string;
   emailMessageId?: string;
   receiptEmailSentAt?: string;
+  /** 리포트 발급 완료 시각 (PDF 다운로드 기한 기준) */
+  reportReadyAt?: string;
+  /** PDF 다운로드 만료 시각 (기본: 발급 완료 + 90일, 관리자 연장 가능) */
+  downloadExpiresAt?: string;
+  /** 로그인 회원 주문인 경우 귀속 정보 (비회원 과거 주문 호환을 위해 선택값) */
+  userId?: string;
+  userEmail?: string;
 };
 
 export type OrderSummary = {

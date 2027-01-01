@@ -4,6 +4,7 @@ import { getClientIp, rateLimit, tooManyRequestsResponse } from "@/lib/rate-limi
 import { createOrder, createOrderNumber, updateOrder } from "@/lib/orders";
 import { sendOrderReceiptEmail } from "@/lib/order-email";
 import { findProduct, getSiteConfig } from "@/lib/site-config";
+import { bannedResponse, resolveMemberFromRequest } from "@/lib/member-guard";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -121,6 +122,25 @@ export async function POST(request: Request) {
   }
 
   try {
+    // 유료 주문·결제는 회원 로그인 필수 (무료 사주 맛보기는 비회원 그대로 이용)
+    const resolution = await resolveMemberFromRequest(request);
+
+    if (resolution.status === "banned") {
+      return bannedResponse();
+    }
+
+    if (resolution.status !== "ok") {
+      return NextResponse.json(
+        {
+          error: "유료 사주 주문은 회원 로그인 후 이용할 수 있습니다.",
+          code: "LOGIN_REQUIRED",
+        },
+        { status: 401 }
+      );
+    }
+
+    const member = resolution.member;
+
     const body = await request.json().catch(() => null);
 
     const productId = text(body?.productId);
@@ -207,6 +227,8 @@ export async function POST(request: Request) {
           }
         : null,
       note: text(body?.note).slice(0, 500),
+      userId: member.id,
+      userEmail: member.email,
     });
 
     if (!saved) {

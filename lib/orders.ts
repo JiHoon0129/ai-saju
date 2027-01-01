@@ -2,6 +2,7 @@ import "server-only";
 
 import { listJson, readJson, writeJson } from "@/lib/store";
 import type { Order, OrderStatus } from "@/lib/order-types";
+import { DOWNLOAD_WINDOW_DAYS, DAY_MS } from "@/lib/download-policy";
 
 export type {
   Order,
@@ -92,6 +93,13 @@ export async function updateOrderStatus(
         : order.depositConfirmedAt,
     deliveredAt:
       status === "delivered" && !order.deliveredAt ? now : order.deliveredAt,
+    reportReadyAt:
+      status === "delivered" && !order.reportReadyAt ? now : order.reportReadyAt,
+    downloadExpiresAt:
+      order.downloadExpiresAt ??
+      (status === "delivered"
+        ? new Date(Date.now() + DOWNLOAD_WINDOW_DAYS * DAY_MS).toISOString()
+        : undefined),
   };
 
   const ok = await writeJson(orderKey(orderNumber), next);

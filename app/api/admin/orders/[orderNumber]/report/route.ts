@@ -13,6 +13,7 @@ import {
 } from "@/lib/saju-calc";
 import { findProduct, getSiteConfig } from "@/lib/site-config";
 import type { Order } from "@/lib/order-types";
+import { DOWNLOAD_WINDOW_DAYS, DAY_MS } from "@/lib/download-policy";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -183,6 +184,12 @@ export async function POST(request: Request, context: RouteContext) {
     const patch: Partial<Order> = {
       validation,
       reportPageCount: validation.pageCount,
+      reportReadyAt: order.reportReadyAt || (validation.ok ? now : undefined),
+      downloadExpiresAt:
+        order.downloadExpiresAt ||
+        (validation.ok
+          ? new Date(Date.now() + DOWNLOAD_WINDOW_DAYS * DAY_MS).toISOString()
+          : undefined),
       ...(generatedNow
         ? { analysis: result, analysisGeneratedAt: now }
         : order.analysis

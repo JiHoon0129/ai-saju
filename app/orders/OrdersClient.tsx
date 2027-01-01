@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import type { SiteBanner } from "@/lib/site-types";
+import { formatKstDate } from "@/lib/download-policy";
 
 const LAST_ORDER_STORAGE_KEY = "ai_saju_last_order_v1";
 const RECENT_ORDERS_STORAGE_KEY = "ai_saju_recent_orders_v1";
@@ -36,6 +37,9 @@ type LookupResult = {
   validation: LookupValidation | null;
   reportReady: boolean;
   canDownloadPdf: boolean;
+  downloadExpiresAt?: string;
+  downloadExpired?: boolean;
+  downloadDaysRemaining?: number;
   emailed: boolean;
   analysis: string | null;
   fourPillars: { year: string; month: string; day: string; time: string } | null;
@@ -457,12 +461,20 @@ export default function OrdersClient({
           </span>
         </Link>
 
-        <Link
-          href="/"
-          className="rounded-full border border-white/15 bg-white/[0.04] px-4 py-2 text-xs font-semibold text-white/70 transition hover:border-[#d8b46a]/50 hover:text-[#e7c982]"
-        >
-          사주 보기
-        </Link>
+              <div className="flex items-center gap-2">
+              <Link
+                href="/support"
+                className="rounded-full border border-white/15 bg-white/[0.04] px-4 py-2 text-xs font-semibold text-white/70 transition hover:border-[#d8b46a]/50 hover:text-[#e7c982]"
+              >
+                고객 문의
+              </Link>
+              <Link
+                href="/"
+                className="rounded-full border border-white/15 bg-white/[0.04] px-4 py-2 text-xs font-semibold text-white/70 transition hover:border-[#d8b46a]/50 hover:text-[#e7c982]"
+              >
+                사주 보기
+              </Link>
+              </div>
       </header>
 
       <div className="mx-auto w-full max-w-2xl px-5 pb-20 sm:px-6">
@@ -867,16 +879,39 @@ export default function OrdersClient({
                 </div>
 
                 {result.canDownloadPdf && (
-                  <button
-                    type="button"
-                    onClick={handleDownloadPdf}
-                    disabled={pdfLoading}
-                    className="mt-4 min-h-[54px] w-full touch-manipulation rounded-2xl bg-gradient-to-r from-[#c79b43] via-[#f0d18a] to-[#c79b43] px-5 py-4 text-base font-bold text-[#171107] shadow-[0_12px_35px_rgba(199,155,67,0.18)] transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60"
-                  >
-                    {pdfLoading
-                      ? "PDF를 준비하고 있습니다..."
-                      : "PDF 다시 다운로드"}
-                  </button>
+                  <div className="mt-4">
+                    <p className="mb-2 text-center text-xs font-semibold text-[#e7c982]">
+                      다운로드 가능: ~{formatKstDate(result.downloadExpiresAt)}
+                      {typeof result.downloadDaysRemaining === "number"
+                        ? ` (D-${result.downloadDaysRemaining})`
+                        : ""}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={handleDownloadPdf}
+                      disabled={pdfLoading}
+                      className="min-h-[54px] w-full touch-manipulation rounded-2xl bg-gradient-to-r from-[#c79b43] via-[#f0d18a] to-[#c79b43] px-5 py-4 text-base font-bold text-[#171107] shadow-[0_12px_35px_rgba(199,155,67,0.18)] transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      {pdfLoading
+                        ? "PDF를 준비하고 있습니다..."
+                        : "PDF 다시 다운로드"}
+                    </button>
+                  </div>
+                )}
+                {result.reportReady && result.downloadExpired && (
+                  <div className="mt-4 rounded-2xl border border-amber-400/30 bg-amber-400/10 p-4 text-center">
+                    <p className="text-sm font-bold text-amber-200">다운로드 기한이 지났습니다</p>
+                    <p className="mt-1 text-xs leading-6 text-white/50">
+                      다운로드 기한(~{formatKstDate(result.downloadExpiresAt)})이 지나 PDF를 다시 받을 수 없습니다.
+                      재발급이 필요하시면 고객 문의로 요청해 주세요.
+                    </p>
+                    <Link
+                      href="/support"
+                      className="mt-3 inline-block rounded-xl border border-[#d8b46a]/50 px-4 py-2 text-xs font-semibold text-[#e7c982]"
+                    >
+                      고객 문의로 재발급 요청
+                    </Link>
+                  </div>
                 )}
 
                 <p className="mt-3 text-[11px] leading-5 text-white/35">

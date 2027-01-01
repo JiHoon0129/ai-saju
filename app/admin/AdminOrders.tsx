@@ -13,6 +13,7 @@ import {
   type OrderStatus,
   type ReportValidation,
 } from "@/lib/order-types";
+import { DOWNLOAD_WINDOW_DAYS, formatKstDate, getDownloadStatus } from "@/lib/download-policy";
 
 type OrdersResponse = {
   orders?: Order[];
@@ -285,6 +286,40 @@ export default function AdminOrders() {
           ? err.message
           : "주문 상태 변경 중 오류가 발생했습니다."
       );
+    } finally {
+      setBusyOrder(null);
+      setBusyLabel("");
+    }
+  }
+
+  async function extendDownload(order: Order) {
+    setBusyOrder(order.orderNumber);
+    setBusyLabel("다운로드 기한 연장");
+    setError("");
+    setMessage("");
+
+    try {
+      const response = await fetch(
+        `/api/admin/orders/${encodeURIComponent(order.orderNumber)}`,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "extend-download",
+            extendDownloadDays: DOWNLOAD_WINDOW_DAYS,
+          }),
+        }
+      );
+      const data = await readJson(response);
+      if (!response.ok) {
+        throw new Error(
+          typeof data.error === "string" ? data.error : "다운로드 기한 연장에 실패했습니다."
+        );
+      }
+      replaceOrder(data.order as Order | undefined, order.orderNumber);
+      setMessage(`${order.orderNumber} PDF 다운로드 기한을 +${DOWNLOAD_WINDOW_DAYS}일 연장했습니다.`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "다운로드 기한 연장 중 오류가 발생했습니다.");
     } finally {
       setBusyOrder(null);
       setBusyLabel("");
@@ -804,6 +839,24 @@ export default function AdminOrders() {
                       {order.customerName} · {order.contact}
                       {order.email ? ` · ${order.email}` : " · 이메일 없음"}
                     </p>
+
+                    {(() => {
+                      const download = getDownloadStatus(order);
+                      return (
+                        <p className="mt-1 text-[11px] text-gray-500">
+                          PDF 다운로드 기한: {formatKstDate(download.expiresAt)}{" "}
+                          {download.expired ? (
+                            <span className="font-semibold text-red-600">
+                              (만료 · 연장 필요)
+                            </span>
+                          ) : (
+                            <span className="font-semibold text-indigo-600">
+                              (D-{download.daysRemaining})
+                            </span>
+                          )}
+                        </p>
+                      );
+                    })()}
                   </div>
 
                   <div className="flex flex-wrap gap-2">
@@ -828,6 +881,18 @@ export default function AdminOrders() {
                         발송 완료
                       </button>
                     )}
+
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => void extendDownload(order)}
+                      title="고객 PDF 다운로드 기한을 현재 기한(또는 지금)부터 +90일 연장합니다."
+                      className="rounded-xl border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-xs font-bold text-indigo-700 disabled:opacity-40"
+                    >
+                      {busy && busyLabel === "다운로드 기한 연장"
+                        ? "연장 중..."
+                        : `+${DOWNLOAD_WINDOW_DAYS}일 연장`}
+                    </button>
 
                     <button
                       type="button"

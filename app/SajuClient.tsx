@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { formatPrice } from "@/lib/admin-products";
 import { formatBankAccount } from "@/lib/bank";
@@ -142,7 +143,15 @@ function ProductCards({
   );
 }
 
-export default function Home({ settings }: { settings: PublicSiteConfig }) {
+export default function Home({
+  settings,
+  recentOrdersSlot,
+}: {
+  settings: PublicSiteConfig;
+  recentOrdersSlot?: ReactNode;
+}) {
+  const [member, setMember] = useState<{ id: string; name: string; email: string; contact: string } | null>(null);
+  const [memberLoaded, setMemberLoaded] = useState(false);
   const [step, setStep] = useState<
     | "home"
     | "input"
@@ -249,6 +258,43 @@ export default function Home({ settings }: { settings: PublicSiteConfig }) {
       console.error("last order restore error", error);
     }
   }, []);
+
+  // 로그인 상태 확인 (유료 주문은 로그인 필수, 무료 사주는 비로그인 그대로)
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const response = await fetch("/api/auth/me", { cache: "no-store" });
+        const data = await response.json().catch(() => ({}));
+        if (cancelled) return;
+        if (response.ok && data?.authenticated && data.member) {
+          setMember(data.member);
+          setCustomerName((prev) => prev || data.member.name || "");
+          setContact((prev) => prev || data.member.contact || "");
+          setEmail((prev) => prev || data.member.email || "");
+        } else {
+          setMember(null);
+        }
+      } catch (error) {
+        console.error("member check error", error);
+      } finally {
+        if (!cancelled) setMemberLoaded(true);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const handleMemberLogout = async () => {
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+    } catch (error) {
+      console.error("member logout error", error);
+    } finally {
+      setMember(null);
+    }
+  };
 
   // 운세 가이드 랜딩 페이지의 "무료 사주 맛보기" CTA(/?start=1)로 들어오면 바로 입력 화면을 엽니다.
   useEffect(() => {
@@ -486,6 +532,9 @@ export default function Home({ settings }: { settings: PublicSiteConfig }) {
       const data = await readJsonResponse(response);
 
       if (!response.ok) {
+        if (response.status === 401 && data.code === "LOGIN_REQUIRED") {
+          setMember(null);
+        }
         throw new Error(
           typeof data.error === "string" ? data.error : "주문 접수에 실패했습니다."
         );
@@ -597,12 +646,36 @@ export default function Home({ settings }: { settings: PublicSiteConfig }) {
               <button onClick={() => setStep("service")} className="transition hover:text-[#e8cc8d]">서비스 소개</button>
               <button onClick={() => setStep("products")} className="transition hover:text-[#e8cc8d]">상품 안내</button>
               <button onClick={() => setStep("guide")} className="transition hover:text-[#e8cc8d]">이용안내</button>
-              <button onClick={() => setStep("support")} className="transition hover:text-[#e8cc8d]">고객센터</button>
+              <a href="/support" className="transition hover:text-[#e8cc8d]">고객 문의</a>
               <a href="#saju-guides" className="transition hover:text-[#e8cc8d]">운세 가이드</a>
               <a href="/orders" className="text-[#e8cc8d] transition hover:text-white">내 주문조회</a>
             </nav>
 
             <div className="flex items-center gap-2">
+              {member ? (
+                <>
+                  <Link
+                    href="/mypage"
+                    className="rounded-full border border-[#d8b46a]/50 bg-[#0a1019]/55 px-3 py-2 text-[11px] font-semibold text-[#ead29a] backdrop-blur-md transition hover:border-[#e8cc8d] sm:px-4 sm:text-xs"
+                  >
+                    마이페이지
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => void handleMemberLogout()}
+                    className="rounded-full border border-white/15 bg-[#0a1019]/55 px-3 py-2 text-[11px] font-semibold text-white/70 backdrop-blur-md transition hover:border-[#d8b46a]/60 hover:text-[#ead29a] sm:px-4 sm:text-xs"
+                  >
+                    로그아웃
+                  </button>
+                </>
+              ) : (
+                <Link
+                  href="/login"
+                  className="rounded-full border border-[#d8b46a]/50 bg-[#0a1019]/55 px-3 py-2 text-[11px] font-semibold text-[#ead29a] backdrop-blur-md transition hover:border-[#e8cc8d] sm:px-4 sm:text-xs"
+                >
+                  로그인
+                </Link>
+              )}
               <a
                 href="/orders"
                 className="rounded-full border border-white/15 bg-[#0a1019]/55 px-3 py-2 text-[11px] font-semibold text-white/75 backdrop-blur-md transition hover:border-[#d8b46a]/60 hover:text-[#ead29a] lg:hidden sm:px-4 sm:text-xs"
@@ -761,6 +834,10 @@ export default function Home({ settings }: { settings: PublicSiteConfig }) {
             </section>
 
             {/* Footer: 법적 안내 + 사업자 정보 (클릭 없이 바로 표시) */}
+            <div className="mt-10 w-full max-w-5xl">
+              {recentOrdersSlot}
+            </div>
+
             <footer className="mt-10 w-full border-t border-white/10 pb-2 pt-7 text-center">
               <div className="flex flex-wrap justify-center gap-x-5 gap-y-2 text-[11px] text-white/45 sm:text-xs">
                 <a href="/2027-saju" className="hover:text-[#d8b46a]">2027 신년운세</a>
@@ -768,6 +845,9 @@ export default function Home({ settings }: { settings: PublicSiteConfig }) {
                 <a href="/compatibility" className="hover:text-[#d8b46a]">사주 궁합</a>
                 <a href="/wealth-career" className="hover:text-[#d8b46a]">재물·직업운</a>
                 <a href="/orders" className="hover:text-[#d8b46a]">내 주문조회</a>
+                <a href="/support" className="hover:text-[#d8b46a]">고객 문의</a>
+                <a href="/login" className="hover:text-[#d8b46a]">로그인</a>
+                <a href="/mypage" className="hover:text-[#d8b46a]">마이페이지</a>
                 <button onClick={() => { setLegalPage("terms"); setStep("legal"); }} className="hover:text-[#d8b46a]">이용약관</button>
                 <button onClick={() => { setLegalPage("privacy"); setStep("legal"); }} className="hover:text-[#d8b46a]">개인정보처리방침</button>
                 <button onClick={() => { setLegalPage("refund"); setStep("legal"); }} className="hover:text-[#d8b46a]">환불정책</button>
@@ -1235,6 +1315,44 @@ export default function Home({ settings }: { settings: PublicSiteConfig }) {
                   className="mt-5 rounded-2xl border border-[#d8b46a]/40 bg-[#d8b46a]/10 px-5 py-3 text-sm font-bold text-[#e7c982]"
                 >
                   상품 보러 가기
+                </button>
+              </div>
+            ) : memberLoaded && !member ? (
+              <div className="rounded-[28px] border border-[#d8b46a]/30 bg-white/[0.035] p-6 text-center sm:p-8">
+                <p className="text-[11px] font-semibold tracking-[0.22em] text-[#d8b46a]">
+                  MEMBER ONLY
+                </p>
+                <h2 className="mt-3 text-2xl font-semibold text-white">
+                  유료 사주 주문은 로그인 후 이용할 수 있어요
+                </h2>
+                <p className="mx-auto mt-3 max-w-md break-keep text-sm leading-7 text-white/55">
+                  선택하신 상품({selectedProduct.name})은 회원 로그인 후 주문·결제할 수 있습니다.
+                  회원가입은 무료이며, 가입 후 주문 내역·PDF 다운로드·문의 답변을 마이페이지에서
+                  확인할 수 있어요.
+                </p>
+                <p className="mt-2 text-xs text-white/40">
+                  무료 사주 맛보기는 로그인 없이 지금도 바로 볼 수 있습니다.
+                </p>
+                <div className="mt-6 grid gap-2.5 sm:grid-cols-2">
+                  <Link
+                    href="/login"
+                    className="rounded-2xl bg-gradient-to-r from-[#c79b43] via-[#f0d18a] to-[#c79b43] px-5 py-4 text-base font-bold text-[#171107]"
+                  >
+                    로그인
+                  </Link>
+                  <Link
+                    href="/signup"
+                    className="rounded-2xl border border-[#d8b46a]/50 bg-[#d8b46a]/10 px-5 py-4 text-base font-bold text-[#e7c982]"
+                  >
+                    회원가입
+                  </Link>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => window.location.reload()}
+                  className="mt-4 text-xs text-white/40 underline underline-offset-2 hover:text-[#e7c982]"
+                >
+                  로그인 상태 새로고침
                 </button>
               </div>
             ) : (
@@ -1916,19 +2034,24 @@ export default function Home({ settings }: { settings: PublicSiteConfig }) {
             <button onClick={() => setStep("home")} className="mb-8 text-sm text-white/45 hover:text-[#e7c982]">← 홈으로</button>
             <div className="rounded-[28px] border border-[#d8b46a]/20 bg-white/[0.035] p-6 sm:p-8">
               <p className="text-xs font-semibold tracking-[0.22em] text-[#d8b46a]">SUPPORT</p>
-              <h2 className="mt-3 text-3xl font-semibold text-white">고객센터</h2>
-              <p className="mt-3 text-sm leading-6 text-white/45">서비스 이용 중 궁금한 점이나 결제·결과 관련 문의를 남길 수 있습니다.</p>
-              <div className="mt-7 space-y-4">
-                <input
-                  placeholder="문의 제목을 입력해주세요."
-                  className="w-full min-h-[54px] touch-manipulation rounded-2xl border border-white/10 bg-white/[0.055] px-4 py-4 text-base text-white outline-none placeholder:text-white/25 focus:border-[#d8b46a]/70"
-                />
-                <textarea
-                  rows={6}
-                  placeholder="문의 내용을 입력해주세요."
-                  className="w-full resize-none rounded-2xl border border-white/10 bg-white/[0.055] px-4 py-4 text-base leading-6 text-white outline-none placeholder:text-white/25 focus:border-[#d8b46a]/70"
-                />
-                <button onClick={() => alert("문의 기능은 실제 운영 단계에서 이메일 또는 고객센터 API와 연결합니다.")} className="min-h-[54px] w-full touch-manipulation rounded-2xl bg-gradient-to-r from-[#c79b43] via-[#f0d18a] to-[#c79b43] px-5 py-4 font-bold text-[#171107]">문의 접수하기</button>
+              <h2 className="mt-3 text-3xl font-semibold text-white">고객 문의</h2>
+              <p className="mt-3 text-sm leading-6 text-white/55">
+                서비스 이용 중 궁금한 점이나 결제·입금, PDF 수령, 환불 문의를 전용 고객 문의 페이지에서 남길 수 있습니다.
+                답변이 등록되면 문의 번호와 조회 비밀번호로 확인할 수 있습니다.
+              </p>
+              <div className="mt-7 grid gap-2.5 sm:grid-cols-2">
+                <a
+                  href="/support"
+                  className="flex min-h-[54px] items-center justify-center rounded-2xl bg-gradient-to-r from-[#c79b43] via-[#f0d18a] to-[#c79b43] px-5 py-4 font-bold text-[#171107]"
+                >
+                  고객 문의 작성·확인하기
+                </a>
+                <a
+                  href="/orders"
+                  className="flex min-h-[54px] items-center justify-center rounded-2xl border border-[#d8b46a]/40 bg-[#d8b46a]/10 px-5 py-4 font-bold text-[#e7c982]"
+                >
+                  내 주문조회
+                </a>
               </div>
             </div>
           </div>
