@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { guardAdminRequest } from "@/lib/admin-auth";
-import { buildSajuPdf } from "@/lib/pdf";
+import { buildSajuPdf, type PdfFiveElements, type PdfPillar } from "@/lib/pdf";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -15,10 +15,16 @@ export async function POST(request: Request) {
 
     const {
       result,
+      productId,
       productName = "사주 분석",
       birthDate = "",
       birthTime = "",
       gender = "",
+      fourPillars,
+      fiveElements,
+      partnerName = "",
+      partnerFourPillars,
+      partnerFiveElements,
     } = body;
 
     if (typeof result !== "string" || !result.trim()) {
@@ -28,12 +34,19 @@ export async function POST(request: Request) {
       );
     }
 
-    const pdf = buildSajuPdf({
+    const pdf = await buildSajuPdf({
       result,
+      productId: typeof productId === "string" ? productId : undefined,
       productName: String(productName),
       birthDate: String(birthDate),
       birthTime: String(birthTime),
       gender: String(gender),
+      fourPillars: (fourPillars ?? null) as PdfPillar | null,
+      fiveElements: (fiveElements ?? null) as PdfFiveElements | null,
+      partnerName: String(partnerName ?? ""),
+      partnerFourPillars: (partnerFourPillars ?? null) as PdfPillar | null,
+      partnerFiveElements: (partnerFiveElements ?? null) as PdfFiveElements | null,
+      generatedAt: new Date().toISOString(),
     });
 
     return new NextResponse(new Uint8Array(pdf), {

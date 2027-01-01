@@ -35,6 +35,10 @@ type PersonData = {
 type SajuData = {
   fourPillars: unknown;
   fiveElements: unknown;
+  sipsin?: unknown;
+  elementAnalysis?: unknown;
+  timeUnknown?: boolean;
+  dst?: unknown;
 };
 
 const EMPTY_PERSON: PersonData = {
@@ -194,6 +198,10 @@ export default function AnalysisTool() {
       const result: SajuData = {
         fourPillars: data.fourPillars,
         fiveElements: data.fiveElements,
+        sipsin: data.sipsin,
+        elementAnalysis: data.elementAnalysis,
+        timeUnknown: data.timeUnknown === true,
+        dst: data.dst,
       };
 
       if (target === "customer") {
@@ -329,6 +337,36 @@ export default function AnalysisTool() {
         "AI 분석이 완료되었습니다. PDF를 생성하고 있습니다."
       );
 
+      // 서버가 계산해 돌려준 상세 데이터(십성·대운 등)가 있으면 저장해 PDF 생성에 넘깁니다.
+      if (data.calc && typeof data.calc === "object") {
+        const calc = data.calc as {
+          fourPillars?: unknown;
+          fiveElements?: unknown;
+          sipsin?: unknown;
+          elementAnalysis?: unknown;
+          timeUnknown?: boolean;
+          dst?: unknown;
+          partnerFourPillars?: unknown;
+          partnerFiveElements?: unknown;
+        };
+        if (calc.fourPillars && calc.fiveElements) {
+          setCustomerSaju({
+            fourPillars: calc.fourPillars,
+            fiveElements: calc.fiveElements,
+            sipsin: calc.sipsin,
+            elementAnalysis: calc.elementAnalysis,
+            timeUnknown: calc.timeUnknown === true,
+            dst: calc.dst,
+          });
+        }
+        if (isCompatibility && calc.partnerFourPillars && calc.partnerFiveElements) {
+          setPartnerSaju({
+            fourPillars: calc.partnerFourPillars,
+            fiveElements: calc.partnerFiveElements,
+          });
+        }
+      }
+
       await createPdf(data.result);
     } catch (err) {
       setError(
@@ -355,11 +393,17 @@ export default function AnalysisTool() {
           },
           body: JSON.stringify({
             result,
+            productId,
             productName:
               selectedProduct?.name || "",
             birthDate: customer.birthDate,
             birthTime: customer.birthTime,
             gender: customer.gender,
+            fourPillars: customerSaju?.fourPillars ?? null,
+            fiveElements: customerSaju?.fiveElements ?? null,
+            partnerName: "",
+            partnerFourPillars: isCompatibility ? partnerSaju?.fourPillars ?? null : null,
+            partnerFiveElements: isCompatibility ? partnerSaju?.fiveElements ?? null : null,
           }),
         }
       );

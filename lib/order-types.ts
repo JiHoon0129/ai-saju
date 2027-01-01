@@ -25,6 +25,8 @@ export type OrderPartner = {
   birthDate: string;
   birthTime: string;
   gender: string;
+  /** 서머타임 자동 보정 여부 (없으면 true) */
+  dstCorrection?: boolean;
 };
 
 // 리포트 자동 검증 결과 (생성된 텍스트 + PDF 검증)
@@ -45,6 +47,8 @@ export type Order = {
   birthDate: string;
   birthTime: string;
   gender: string;
+  /** 서머타임 자동 보정 여부 (없으면 true) */
+  dstCorrection?: boolean;
   contact: string;
   email: string;
   depositorName: string;

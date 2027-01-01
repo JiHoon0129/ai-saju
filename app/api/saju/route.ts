@@ -3,6 +3,7 @@ import { getOpenAIClient, getOpenAIModel, isOpenAIConfigured } from "@/lib/opena
 import { getClientIp, rateLimit, tooManyRequestsResponse } from "@/lib/rate-limit";
 import {
   calculateSaju,
+  getSajuInputError,
   resolveBirthDate,
   type CalendarType,
 } from "@/lib/saju-calc";
@@ -29,6 +30,7 @@ function buildPrompt(params: {
     metal: number;
     water: number;
   };
+  dstNote?: string;
 }) {
   const {
     birthDate,
@@ -40,6 +42,7 @@ function buildPrompt(params: {
     gender,
     fourPillars,
     fiveElements,
+    dstNote,
   } = params;
 
   const calendarNote =
@@ -58,7 +61,7 @@ function buildPrompt(params: {
 
 [입력]
 생년월일: ${calendarNote}
-태어난 시간: ${timeUnknown ? "모름 (시주 제외)" : birthTime}
+태어난 시간: ${timeUnknown ? "모름 (시주 제외)" : birthTime}${dstNote ? `\n서머타임 보정: ${dstNote}` : ""}
 성별: ${gender}
 
 [사주 원국]
@@ -70,6 +73,8 @@ ${pillarLine}
 [작성 규칙]
 - 위 간지를 절대 바꾸거나 추측하지 마세요.
 - 미래를 단정하지 말고 전통 해석 관점에서 부드럽게 설명하세요.
+- 질병·의료·법률·투자·도박·수명·이별을 확정적으로 단정하지 말고, "무조건·반드시·100%·절대" 같은 표현은 쓰지 마세요.
+- 이모지(😊, 🔥 등)와 장식용 특수기호(□, ✓, ★)는 쓰지 마세요.
 - 각 항목은 3~4문장으로 짧고 밀도 있게 쓰세요. (전체 600자 내외)
 - 인사말이나 마무리 멘트 없이 아래 형식만 출력하세요.${
     timeUnknown
@@ -114,6 +119,7 @@ export async function POST(request: Request) {
       calendarType === "lunar" && body.isLeapMonth === true;
     const timeUnknown = body.timeUnknown === true;
     const birthTime = timeUnknown ? "" : rawBirthTime;
+    const dstCorrection = body.dstCorrection !== false;
 
     if (!birthDate || !gender || (!timeUnknown && !birthTime)) {
       return NextResponse.json(
@@ -124,7 +130,16 @@ export async function POST(request: Request) {
       );
     }
 
-    const options = { calendarType, isLeapMonth, timeUnknown };
+    const options = { calendarType, isLeapMonth, timeUnknown, dstCorrection };
+    const inputError = getSajuInputError(birthDate, birthTime, gender, options);
+
+    if (inputError) {
+      return NextResponse.json(
+        { error: inputError.message, code: inputError.code },
+        { status: 400 }
+      );
+    }
+
     const resolved = resolveBirthDate(birthDate, options);
 
     if (!resolved) {
@@ -165,6 +180,7 @@ export async function POST(request: Request) {
       gender,
       fourPillars: saju.fourPillars,
       fiveElements: saju.fiveElements,
+      dstNote: saju.dst.applied ? saju.dst.note : undefined,
     });
 
     const stream = await getOpenAIClient().responses.create({
@@ -184,10 +200,13 @@ export async function POST(request: Request) {
             `${JSON.stringify({
               fourPillars: saju.fourPillars,
               fiveElements: saju.fiveElements,
+              sipsin: saju.sipsin,
+              elementAnalysis: saju.elementAnalysis,
               timeUnknown: saju.timeUnknown,
               solarDate: saju.solarDate,
               inputCalendar: saju.inputCalendar,
               isLeapMonth: saju.isLeapMonth,
+              dst: saju.dst,
             })}\n`
           )
         );

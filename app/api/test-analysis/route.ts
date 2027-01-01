@@ -3,6 +3,16 @@ import { getAdminProduct } from "@/lib/admin-products";
 import { guardAdminRequest } from "@/lib/admin-auth";
 import { buildPrompt } from "@/lib/analysis-prompt";
 import { getOpenAIClient, getOpenAIModel, isOpenAIConfigured } from "@/lib/openai";
+import { REPORT_MAX_OUTPUT_TOKENS } from "@/lib/report-spec";
+import {
+  calculateDaYun,
+  calculateSaju,
+  getSajuInputError,
+  getUpcomingMonthLuck,
+  getUpcomingYearLuck,
+  type CalendarType,
+  type SajuInputOptions,
+} from "@/lib/saju-calc";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -12,11 +22,25 @@ type PersonData = {
   birthDate: string;
   birthTime: string;
   gender: string;
+  calendarType?: string;
+  isLeapMonth?: boolean;
+  timeUnknown?: boolean;
+  dstCorrection?: boolean;
 };
 
 function cleanText(value: unknown) {
   if (typeof value !== "string") return "";
   return value.trim();
+}
+
+function personOptions(person: PersonData): SajuInputOptions {
+  const calendarType: CalendarType = person.calendarType === "lunar" ? "lunar" : "solar";
+  return {
+    calendarType,
+    isLeapMonth: calendarType === "lunar" && person.isLeapMonth === true,
+    timeUnknown: person.timeUnknown === true || cleanText(person.birthTime) === "",
+    dstCorrection: person.dstCorrection !== false,
+  };
 }
 
 export async function POST(request: Request) {
@@ -36,15 +60,7 @@ export async function POST(request: Request) {
 
     const body = await request.json();
 
-    const {
-      productId,
-      customer,
-      partner,
-      fourPillars,
-      fiveElements,
-      partnerFourPillars,
-      partnerFiveElements,
-    } = body;
+    const { productId, customer, partner } = body;
 
     if (!productId) {
       return NextResponse.json(
@@ -71,8 +87,8 @@ export async function POST(request: Request) {
 
     if (
       !cleanText(customer.birthDate) ||
-      !cleanText(customer.birthTime) ||
-      !cleanText(customer.gender)
+      !cleanText(customer.gender) ||
+      (!cleanText(customer.birthTime) && customer.timeUnknown !== true)
     ) {
       return NextResponse.json(
         { error: "고객의 생년월일, 출생시간, 성별을 확인해주세요." },
@@ -80,13 +96,32 @@ export async function POST(request: Request) {
       );
     }
 
-    if (!fourPillars || !fiveElements) {
+    const customerPerson = customer as PersonData;
+    const customerOptions = personOptions(customerPerson);
+    const customerInputError = getSajuInputError(
+      cleanText(customerPerson.birthDate),
+      cleanText(customerPerson.birthTime),
+      cleanText(customerPerson.gender),
+      customerOptions
+    );
+    if (customerInputError) {
+      return NextResponse.json({ error: customerInputError.message }, { status: 400 });
+    }
+
+    const customerSaju = calculateSaju(
+      cleanText(customerPerson.birthDate),
+      cleanText(customerPerson.birthTime),
+      cleanText(customerPerson.gender),
+      customerOptions
+    );
+    if (!customerSaju) {
       return NextResponse.json(
         { error: "고객 사주 계산 결과가 없습니다." },
         { status: 400 }
       );
     }
 
+    let partnerSaju: ReturnType<typeof calculateSaju> = null;
     if (productId === "compatibility") {
       if (!partner) {
         return NextResponse.json(
@@ -97,8 +132,8 @@ export async function POST(request: Request) {
 
       if (
         !cleanText(partner.birthDate) ||
-        !cleanText(partner.birthTime) ||
-        !cleanText(partner.gender)
+        !cleanText(partner.gender) ||
+        (!cleanText(partner.birthTime) && partner.timeUnknown !== true)
       ) {
         return NextResponse.json(
           { error: "상대방의 생년월일, 출생시간, 성별을 확인해주세요." },
@@ -106,7 +141,25 @@ export async function POST(request: Request) {
         );
       }
 
-      if (!partnerFourPillars || !partnerFiveElements) {
+      const partnerPerson = partner as PersonData;
+      const partnerOptions = personOptions(partnerPerson);
+      const partnerInputError = getSajuInputError(
+        cleanText(partnerPerson.birthDate),
+        cleanText(partnerPerson.birthTime),
+        cleanText(partnerPerson.gender),
+        partnerOptions
+      );
+      if (partnerInputError) {
+        return NextResponse.json({ error: `상대방: ${partnerInputError.message}` }, { status: 400 });
+      }
+
+      partnerSaju = calculateSaju(
+        cleanText(partnerPerson.birthDate),
+        cleanText(partnerPerson.birthTime),
+        cleanText(partnerPerson.gender),
+        partnerOptions
+      );
+      if (!partnerSaju) {
         return NextResponse.json(
           { error: "상대방 사주 계산 결과가 없습니다." },
           { status: 400 }
@@ -114,20 +167,66 @@ export async function POST(request: Request) {
       }
     }
 
+    // 고객 리포트 생성 경로(app/api/admin/orders/.../report)와 완전히 같은 데이터를 만듭니다.
+    const daYun = calculateDaYun(
+      cleanText(customerPerson.birthDate),
+      cleanText(customerPerson.birthTime),
+      cleanText(customerPerson.gender),
+      customerOptions
+    );
+    const partnerDaYun =
+      partnerSaju && partner
+        ? calculateDaYun(
+            cleanText((partner as PersonData).birthDate),
+            cleanText((partner as PersonData).birthTime),
+            cleanText((partner as PersonData).gender),
+            personOptions(partner as PersonData)
+          )
+        : null;
+    const yearLuck = getUpcomingYearLuck(4);
+    const monthLuck = getUpcomingMonthLuck();
+
     const prompt = buildPrompt({
       productName: product.name,
       productId,
-      customer: customer as PersonData,
-      partner: partner as PersonData | undefined,
-      fourPillars,
-      fiveElements,
-      partnerFourPillars,
-      partnerFiveElements,
+      customer: {
+        birthDate: customerSaju.solarDate,
+        birthTime: customerOptions.timeUnknown ? "모름" : cleanText(customerPerson.birthTime),
+        gender: cleanText(customerPerson.gender),
+      },
+      partner:
+        partner && partnerSaju
+          ? {
+              birthDate: partnerSaju.solarDate,
+              birthTime: personOptions(partner as PersonData).timeUnknown
+                ? "모름"
+                : cleanText((partner as PersonData).birthTime),
+              gender: cleanText((partner as PersonData).gender),
+            }
+          : undefined,
+      fourPillars: customerSaju.fourPillars,
+      fiveElements: customerSaju.fiveElements,
+      partnerFourPillars: partnerSaju?.fourPillars,
+      partnerFiveElements: partnerSaju?.fiveElements,
+      sipsin: customerSaju.sipsin,
+      partnerSipsin: partnerSaju?.sipsin,
+      elementAnalysis: customerSaju.elementAnalysis,
+      partnerElementAnalysis: partnerSaju?.elementAnalysis,
+      dst: customerSaju.dst,
+      partnerDst: partnerSaju?.dst,
+      solarDate: customerSaju.solarDate,
+      inputCalendar: customerSaju.inputCalendar,
+      isLeapMonth: customerSaju.isLeapMonth,
+      daYun,
+      partnerDaYun,
+      yearLuck,
+      monthLuck,
     });
 
     const response = await getOpenAIClient().responses.create({
       model: getOpenAIModel(),
       input: prompt,
+      max_output_tokens: REPORT_MAX_OUTPUT_TOKENS,
     });
 
     const result = response.output_text?.trim();
@@ -145,6 +244,20 @@ export async function POST(request: Request) {
         id: product.id,
         name: product.name,
         price: product.price,
+      },
+      // 이어지는 /api/admin-pdf 호출이 그대로 쓸 수 있도록 계산 결과를 함께 돌려줍니다.
+      calc: {
+        fourPillars: customerSaju.fourPillars,
+        fiveElements: customerSaju.fiveElements,
+        sipsin: customerSaju.sipsin,
+        elementAnalysis: customerSaju.elementAnalysis,
+        timeUnknown: customerSaju.timeUnknown,
+        dst: customerSaju.dst,
+        daYun,
+        yearLuck,
+        monthLuck,
+        partnerFourPillars: partnerSaju?.fourPillars ?? null,
+        partnerFiveElements: partnerSaju?.fiveElements ?? null,
       },
     });
   } catch (error) {

@@ -5,7 +5,12 @@ import { createOrder, createOrderNumber, updateOrder } from "@/lib/orders";
 import { sendOrderReceiptEmail } from "@/lib/order-email";
 import { findProduct, getSiteConfig } from "@/lib/site-config";
 import { bannedResponse, resolveMemberFromRequest } from "@/lib/member-guard";
-import { isUnknownTime, resolveBirthDate } from "@/lib/saju-calc";
+import {
+  calculateSaju,
+  getSajuInputError,
+  isUnknownTime,
+  resolveBirthDate,
+} from "@/lib/saju-calc";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -20,6 +25,7 @@ type PersonPayload = {
   calendarType?: unknown;
   isLeapMonth?: unknown;
   timeUnknown?: unknown;
+  dstCorrection?: unknown;
 };
 
 type NormalizedPerson = {
@@ -27,6 +33,7 @@ type NormalizedPerson = {
   birthDate: string;
   birthTime: string;
   gender: string;
+  dstCorrection: boolean;
 };
 
 function text(value: unknown) {
@@ -98,6 +105,26 @@ function normalizePerson(
     return { error: `${label} 태어난 시간을 선택해주세요.` };
   }
 
+  const dstCorrection = person.dstCorrection !== false;
+  if (!timeUnknown) {
+    const inputError = getSajuInputError(
+      resolved.solarDate,
+      rawBirthTime,
+      gender,
+      { timeUnknown: false, dstCorrection }
+    );
+    if (inputError) {
+      return { error: `${label}: ${inputError.message}` };
+    }
+    const check = calculateSaju(resolved.solarDate, rawBirthTime, gender, {
+      timeUnknown: false,
+      dstCorrection,
+    });
+    if (!check) {
+      return { error: `${label} 생년월일 또는 태어난 시간을 확인해주세요.` };
+    }
+  }
+
   return {
     error: "",
     value: {
@@ -105,6 +132,7 @@ function normalizePerson(
       birthDate: resolved.solarDate,
       birthTime: timeUnknown ? "모름" : rawBirthTime,
       gender,
+      dstCorrection,
     },
   };
 }
@@ -254,6 +282,7 @@ export async function POST(request: Request) {
       birthDate: normalizedCustomer.birthDate,
       birthTime: normalizedCustomer.birthTime,
       gender: normalizedCustomer.gender,
+      dstCorrection: normalizedCustomer.dstCorrection,
       contact,
       email,
       depositorName,
@@ -263,6 +292,7 @@ export async function POST(request: Request) {
             birthDate: partner.birthDate,
             birthTime: partner.birthTime,
             gender: partner.gender,
+            dstCorrection: partner.dstCorrection,
           }
         : null,
       note: text(body?.note).slice(0, 500),

@@ -9,6 +9,7 @@ import { validateSajuReport } from "@/lib/report-validation";
 import {
   calculateDaYun,
   calculateSaju,
+  getUpcomingMonthLuck,
   getUpcomingYearLuck,
   isUnknownTime,
 } from "@/lib/saju-calc";
@@ -53,10 +54,13 @@ export async function POST(request: Request, context: RouteContext) {
   const regenerate = body?.regenerate === true;
 
   try {
+    const customerDstCorrection = order.dstCorrection !== false;
+    const partnerDstCorrection = order.partner ? order.partner.dstCorrection !== false : true;
     const customerSaju = calculateSaju(
       order.birthDate,
       order.birthTime,
-      order.gender
+      order.gender,
+      { dstCorrection: customerDstCorrection }
     );
 
     const partnerSaju =
@@ -64,7 +68,8 @@ export async function POST(request: Request, context: RouteContext) {
         ? calculateSaju(
             order.partner.birthDate,
             order.partner.birthTime,
-            order.partner.gender
+            order.partner.gender,
+            { dstCorrection: partnerDstCorrection }
           )
         : null;
 
@@ -90,16 +95,20 @@ export async function POST(request: Request, context: RouteContext) {
       const product = findProduct(config, order.productId);
       const productName = order.productName || product?.name || "사주 분석";
 
-      const daYun = calculateDaYun(order.birthDate, order.birthTime, order.gender);
+      const daYun = calculateDaYun(order.birthDate, order.birthTime, order.gender, {
+        dstCorrection: customerDstCorrection,
+      });
       const partnerDaYun =
         order.partner && order.partner.birthDate
           ? calculateDaYun(
               order.partner.birthDate,
               order.partner.birthTime,
-              order.partner.gender
+              order.partner.gender,
+              { dstCorrection: partnerDstCorrection }
             )
           : null;
       const yearLuck = getUpcomingYearLuck(4);
+      const monthLuck = getUpcomingMonthLuck();
 
       const prompt = buildPrompt({
         productName,
@@ -122,9 +131,19 @@ export async function POST(request: Request, context: RouteContext) {
         fiveElements: customerSaju.fiveElements,
         partnerFourPillars: partnerSaju?.fourPillars,
         partnerFiveElements: partnerSaju?.fiveElements,
+        sipsin: customerSaju.sipsin,
+        partnerSipsin: partnerSaju?.sipsin,
+        elementAnalysis: customerSaju.elementAnalysis,
+        partnerElementAnalysis: partnerSaju?.elementAnalysis,
+        dst: customerSaju.dst,
+        partnerDst: partnerSaju?.dst,
+        solarDate: customerSaju.solarDate,
+        inputCalendar: customerSaju.inputCalendar,
+        isLeapMonth: customerSaju.isLeapMonth,
         daYun,
         partnerDaYun,
         yearLuck,
+        monthLuck,
       });
 
       const response = await getOpenAIClient().responses.create({
@@ -158,17 +177,29 @@ export async function POST(request: Request, context: RouteContext) {
       generatedNow = true;
     }
 
-    const pdf = buildSajuPdf({
+    const monthLuckForPdf = getUpcomingMonthLuck();
+    const yearLuckForPdf = getUpcomingYearLuck(4);
+    const pdf = await buildSajuPdf({
       result,
+      productId: order.productId,
       productName: order.productName,
       birthDate: order.birthDate,
       birthTime: order.birthTime,
       gender: order.gender,
+      dstCorrection: customerDstCorrection,
       customerName: order.customerName,
       orderNumber: order.orderNumber,
       generatedAt: new Date().toISOString(),
       fourPillars: customerSaju?.fourPillars ?? null,
       fiveElements: customerSaju?.fiveElements ?? null,
+      sipsin: customerSaju?.sipsin ?? null,
+      elementAnalysis: customerSaju?.elementAnalysis ?? null,
+      daYun: calculateDaYun(order.birthDate, order.birthTime, order.gender, {
+        dstCorrection: customerDstCorrection,
+      }),
+      yearLuck: yearLuckForPdf,
+      monthLuck: monthLuckForPdf,
+      dstNote: customerSaju?.dst.applied ? customerSaju.dst.note : undefined,
       partnerName: order.partner?.name ?? "",
       partnerFourPillars: partnerSaju?.fourPillars ?? null,
       partnerFiveElements: partnerSaju?.fiveElements ?? null,
@@ -183,6 +214,11 @@ export async function POST(request: Request, context: RouteContext) {
       partnerTimeUnknown: order.partner
         ? isUnknownTime(order.partner.birthTime)
         : false,
+      fourPillars: customerSaju?.fourPillars ?? null,
+      fiveElements: customerSaju?.fiveElements ?? null,
+      timeUnknownPillars: customerSaju?.timeUnknown,
+      partnerFourPillars: partnerSaju?.fourPillars ?? null,
+      partnerTimeUnknownPillars: partnerSaju?.timeUnknown,
     });
 
     const now = new Date().toISOString();

@@ -7,16 +7,29 @@ import {
   SectionCard,
   SectionTitle,
 } from "@/components/SeoLanding";
-import { getAdminProduct, formatPrice } from "@/lib/admin-products";
-import { GUIDE_PAGES, landingJsonLd, landingMetadata, type FaqItem } from "@/lib/seo";
+import { formatPrice } from "@/lib/admin-products";
+import { getSiteConfig } from "@/lib/site-config";
+import {
+  GUIDE_PAGES,
+  buildPriceNote,
+  landingJsonLd,
+  landingMetadata,
+  priceOf,
+  priceText,
+  type FaqItem,
+} from "@/lib/seo";
+
+export const dynamic = "force-dynamic";
 
 const PATH = "/compatibility" as const;
 
 const TITLE = "사주 궁합 보는 법 — 오행 상생·상극과 일간 조합 가이드";
 const DESCRIPTION =
-  "사주 궁합 보는 법을 오행 상생·상극, 일간 10종의 관계, 지지의 합·충·형으로 정리했습니다. 궁합 분석 19,900원에 담기는 내용과 무료 AI 사주 맛보기로 내 사주부터 확인하는 방법도 안내합니다.";
+  "사주 궁합 보는 법을 오행 상생·상극, 일간 10종의 관계, 지지의 합·충·형으로 정리했습니다. 궁합 분석 가격에 담기는 내용과 무료 AI 사주 맛보기로 내 사주부터 확인하는 방법도 안내합니다.";
 
-const faqs: FaqItem[] = [
+function buildFaqs(products: Array<{ id: string; name: string; price: number }>): FaqItem[] {
+  const compatPrice = priceText(priceOf(products, "compatibility", 19900));
+  return [
   {
     question: "사주 궁합은 무엇을 기준으로 보나요?",
     answer:
@@ -39,17 +52,10 @@ const faqs: FaqItem[] = [
   },
   {
     question: "사주 궁합 분석 가격과 포함 내용은 무엇인가요?",
-    answer:
-      "다온 사주의 궁합 분석은 19,900원이며 두 사람의 사주 원국·오행 비교, 잘 맞는 부분과 갈등 포인트, 감정·대화 방식의 차이, 관계를 오래 유지하는 방법을 담습니다. 무료 AI 사주 맛보기로 내 사주는 먼저 0원으로 확인할 수 있습니다.",
+    answer: `다온 사주의 궁합 분석은 ${compatPrice}이며 두 사람의 사주 원국·오행 비교, 잘 맞는 부분과 갈등 포인트, 감정·대화 방식의 차이, 관계를 오래 유지하는 방법을 담습니다. 무료 AI 사주 맛보기로 내 사주는 먼저 0원으로 확인할 수 있습니다.`,
   },
-];
-
-const jsonLd = landingJsonLd({
-  path: PATH,
-  name: TITLE,
-  description: DESCRIPTION,
-  faqs,
-});
+  ];
+}
 
 const GENERATION = [
   {
@@ -111,23 +117,37 @@ const BRANCH_RELATIONS = [
   { name: "파(破) · 해(害)", desc: "작은 틈이나 오해로 관계가 흔들리기 쉬운 자리로, 대화와 확인의 필요성을 알려 줍니다." },
 ];
 
-export const metadata = landingMetadata({
-  path: PATH,
-  title: TITLE,
-  description: DESCRIPTION,
-  keywords: [
-    "사주 궁합",
-    "궁합 보는 법",
-    "오행 상생 상극",
-    "일간 궁합",
-    "사주 궁합 19900원",
-    "커플 궁합",
-    "궁합 분석",
-  ],
-});
+export async function generateMetadata() {
+  const config = await getSiteConfig();
+  const compatPriceNoSpace = String(priceOf(config.products, "compatibility", 19900));
+  return landingMetadata({
+    path: PATH,
+    title: TITLE,
+    description: DESCRIPTION,
+    keywords: [
+      "사주 궁합",
+      "궁합 보는 법",
+      "오행 상생 상극",
+      "일간 궁합",
+      `사주 궁합 ${compatPriceNoSpace}원`,
+      "커플 궁합",
+      "궁합 분석",
+    ],
+  });
+}
 
-export default function CompatibilityPage() {
-  const compat = getAdminProduct("compatibility");
+export default async function CompatibilityPage() {
+  const config = await getSiteConfig();
+  const products = config.products;
+  const compat = products.find((product) => product.id === "compatibility");
+  const compatPrice = priceOf(products, "compatibility", 19900);
+  const faqs = buildFaqs(products);
+  const jsonLd = landingJsonLd({
+    path: PATH,
+    name: TITLE,
+    description: DESCRIPTION,
+    faqs,
+  });
 
   return (
     <LandingShell active={PATH} jsonLd={jsonLd}>
@@ -287,7 +307,7 @@ export default function CompatibilityPage() {
         </SectionCard>
 
         <SectionCard>
-          <SectionTitle eyebrow="SERVICE" title="다온 사주 궁합 분석 — 19,900원">
+          <SectionTitle eyebrow="SERVICE" title={`다온 사주 궁합 분석 — ${priceText(compatPrice)}`}>
             <p>
               두 사람의 사주 원국과 오행을 비교해 관계의 강점과 주의점을 정리해 드립니다. 아래 포함
               항목은 주문 화면의 궁합 분석 상품과 같은 내용입니다.
@@ -309,7 +329,7 @@ export default function CompatibilityPage() {
               <p className="text-[15px] font-semibold text-white">궁합 분석</p>
               <p className="mt-0.5 text-[13px] text-white/70">두 사람 모두의 생년월일(과 가능하면 태어난 시간)을 입력합니다.</p>
             </div>
-            <p className="text-lg font-bold text-[#f0d18a]">{formatPrice(compat?.price ?? 19900)}</p>
+            <p className="text-lg font-bold text-[#f0d18a]">{formatPrice(compatPrice)}</p>
           </div>
           <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-[15px] text-white/70">
             <Link
@@ -351,9 +371,9 @@ export default function CompatibilityPage() {
         <FaqSection faqs={faqs} />
 
         <LandingCta
-          title="내 사주 먼저 무료로 보고, 궁합은 19,900원으로 확인해 보세요"
-          description="무료 AI 사주 맛보기로 내 원국과 오행을 먼저 확인한 뒤, 궁합 분석 19,900원으로 두 사람의 사주 원국·오행 비교, 잘 맞는 부분과 갈등 포인트, 관계를 오래 유지하는 방법을 받아볼 수 있습니다."
-          priceNote="유료 분석: 연애운 9,900원 · 재물·직업운 9,900원 · 상세 14,900원 · 궁합 19,900원 · 종합 24,900원"
+          title={`내 사주 먼저 무료로 보고, 궁합은 ${priceText(compatPrice)}으로 확인해 보세요`}
+          description={`무료 AI 사주 맛보기로 내 원국과 오행을 먼저 확인한 뒤, 궁합 분석 ${priceText(compatPrice)}으로 두 사람의 사주 원국·오행 비교, 잘 맞는 부분과 갈등 포인트, 관계를 오래 유지하는 방법을 받아볼 수 있습니다.`}
+          priceNote={buildPriceNote(products)}
         />
       </div>
     </LandingShell>

@@ -7,49 +7,55 @@ import {
   SectionCard,
   SectionTitle,
 } from "@/components/SeoLanding";
-import { getAdminProduct, formatPrice } from "@/lib/admin-products";
-import { GUIDE_PAGES, landingJsonLd, landingMetadata, type FaqItem } from "@/lib/seo";
+import { formatPrice } from "@/lib/admin-products";
+import { getSiteConfig } from "@/lib/site-config";
+import {
+  GUIDE_PAGES,
+  buildPriceNote,
+  landingJsonLd,
+  landingMetadata,
+  priceOf,
+  priceText,
+  type FaqItem,
+} from "@/lib/seo";
+
+export const dynamic = "force-dynamic";
 
 const PATH = "/wealth-career" as const;
 
 const TITLE = "2027 재물운·직업운 가이드 — 사주로 보는 돈과 일의 흐름";
 const DESCRIPTION =
-  "2027 정미년 재물운·직업운 가이드. 사주에서 재성·관성·식상으로 돈과 일을 보는 법, 오행별 재물·직업 포인트, 이직운 체크리스트와 재물·직업운 분석 9,900원 안내까지 정리했습니다.";
+  "2027 정미년 재물운·직업운 가이드. 사주에서 재성·관성·식상으로 돈과 일을 보는 법, 오행별 재물·직업 포인트, 이직운 체크리스트와 재물·직업운 분석 가격 안내까지 정리했습니다.";
 
-const faqs: FaqItem[] = [
-  {
-    question: "재물운은 사주에서 어떻게 보나요?",
-    answer:
-      "일간이 극하는 오행인 재성(정재·편재)의 상태와 위치, 재능과 표현을 뜻하는 식상이 재성을 살려 주는지, 일간이 충분히 힘을 가진 신강·신약 중 어디에 가까운지, 관성과의 관계를 함께 살펴봅니다. 한 해의 재물 흐름은 여기에 세운과 월운을 겹쳐 참고합니다.",
-  },
-  {
-    question: "재물·직업운 분석 9,900원에는 무엇이 포함되나요?",
-    answer:
-      "돈을 대하는 기본 성향, 돈을 버는 방식의 강점, 잘 맞는 업무 환경, 직장·업무 상황 예시를 담습니다. 무료 AI 사주 맛보기로 기본 성향을 먼저 확인한 뒤 궁금한 부분만 주문할 수 있습니다.",
-  },
-  {
-    question: "2027년에 이직하기 좋은 달은 언제인가요?",
-    answer:
-      "이직 시기는 사주만으로 특정 달을 단정할 수 없습니다. 2027 정미년의 절기 월건과 내 사주 원국이 어떻게 맞물리는지 참고하고, 현실의 채용 일정·비상금·준비 정도를 함께 고려하는 것이 안전합니다. 2027년 절기 기준 월별 흐름은 2027 신년운세 가이드에서 확인할 수 있습니다.",
-  },
-  {
-    question: "무료로도 재물운을 볼 수 있나요?",
-    answer:
-      "네. 무료 AI 사주 맛보기에서 사주 원국(년·월·일·시), 오행 분포, 핵심 성향 요약을 0원으로 확인할 수 있습니다. 재물과 직업을 주제로 더 깊이 본 결과가 필요하면 재물·직업운 분석 9,900원을 참고해 주세요.",
-  },
-  {
-    question: "사주 재물운을 투자나 사업 결정에 참고해도 될까요?",
-    answer:
-      "사주 재물운은 전통 해석을 참고한 정보로, 투자 수익이나 사업 성패를 보장하지 않습니다. 중요한 재무 결정은 수치와 계약 조건, 전문가의 조언을 우선 기준으로 삼고 참고 자료 정도로만 활용해 주세요.",
-  },
-];
-
-const jsonLd = landingJsonLd({
-  path: PATH,
-  name: TITLE,
-  description: DESCRIPTION,
-  faqs,
-});
+function buildFaqs(products: Array<{ id: string; name: string; price: number }>): FaqItem[] {
+  const priceLabel = priceText(priceOf(products, "money-job", 9900));
+  return [
+    {
+      question: "재물운은 사주에서 어떻게 보나요?",
+      answer:
+        "일간이 극하는 오행인 재성(정재·편재)의 상태와 위치, 재능과 표현을 뜻하는 식상이 재성을 살려 주는지, 일간이 충분히 힘을 가진 신강·신약 중 어디에 가까운지, 관성과의 관계를 함께 살펴봅니다. 한 해의 재물 흐름은 여기에 세운과 월운을 겹쳐 참고합니다.",
+    },
+    {
+      question: `재물·직업운 분석 ${priceLabel}에는 무엇이 포함되나요?`,
+      answer:
+        "돈을 대하는 기본 성향, 돈을 버는 방식의 강점, 잘 맞는 업무 환경, 직장·업무 상황 예시를 담습니다. 무료 AI 사주 맛보기로 기본 성향을 먼저 확인한 뒤 궁금한 부분만 주문할 수 있습니다.",
+    },
+    {
+      question: "2027년에 이직하기 좋은 달은 언제인가요?",
+      answer:
+        "이직 시기는 사주만으로 특정 달을 단정할 수 없습니다. 2027 정미년의 절기 월건과 내 사주 원국이 어떻게 맞물리는지 참고하고, 현실의 채용 일정·비상금·준비 정도를 함께 고려하는 것이 안전합니다. 2027년 절기 기준 월별 흐름은 2027 신년운세 가이드에서 확인할 수 있습니다.",
+    },
+    {
+      question: "무료로도 재물운을 볼 수 있나요?",
+      answer: `네. 무료 AI 사주 맛보기에서 사주 원국(년·월·일·시), 오행 분포, 핵심 성향 요약을 0원으로 확인할 수 있습니다. 재물과 직업을 주제로 더 깊이 본 결과가 필요하면 재물·직업운 분석 ${priceLabel}을 참고해 주세요.`,
+    },
+    {
+      question: "사주 재물운을 투자나 사업 결정에 참고해도 될까요?",
+      answer:
+        "사주 재물운은 전통 해석을 참고한 정보로, 투자 수익이나 사업 성패를 보장하지 않습니다. 중요한 재무 결정은 수치와 계약 조건, 전문가의 조언을 우선 기준으로 삼고 참고 자료 정도로만 활용해 주세요.",
+    },
+  ];
+}
 
 const TEN_GODS = [
   {
@@ -110,23 +116,38 @@ const CAREER_CHECKS = [
   ["합·충의 변화 신호", "세운·월운이 내 일주·년주와 합·충을 이루면 이동·전환의 신호로 보기도 합니다. 다만 단정하지 않습니다."],
 ];
 
-export const metadata = landingMetadata({
-  path: PATH,
-  title: TITLE,
-  description: DESCRIPTION,
-  keywords: [
-    "2027 재물운",
-    "2027 직업운",
-    "이직운",
-    "사주 재물운",
-    "사주 직업운",
-    "재물 직업운 분석",
-    "정미년 재물운",
-  ],
-});
+export async function generateMetadata() {
+  const config = await getSiteConfig();
+  const moneyJobPrice = priceText(priceOf(config.products, "money-job", 9900));
+  return landingMetadata({
+    path: PATH,
+    title: TITLE,
+    description: DESCRIPTION.replace("재물·직업운 분석 가격 안내", `재물·직업운 분석 ${moneyJobPrice} 안내`),
+    keywords: [
+      "2027 재물운",
+      "2027 직업운",
+      "이직운",
+      "사주 재물운",
+      "사주 직업운",
+      "재물 직업운 분석",
+      "정미년 재물운",
+    ],
+  });
+}
 
-export default function WealthCareerPage() {
-  const moneyJob = getAdminProduct("money-job");
+export default async function WealthCareerPage() {
+  // 가격은 관리자 설정(getSiteConfig)과 동기화합니다.
+  const config = await getSiteConfig();
+  const products = config.products;
+  const moneyJob = products.find((product) => product.id === "money-job");
+  const moneyJobPrice = priceOf(products, "money-job", 9900);
+  const faqs = buildFaqs(products);
+  const jsonLd = landingJsonLd({
+    path: PATH,
+    name: TITLE,
+    description: DESCRIPTION.replace("재물·직업운 분석 가격 안내", `재물·직업운 분석 ${priceText(moneyJobPrice)} 안내`),
+    faqs,
+  });
 
   return (
     <LandingShell active={PATH} jsonLd={jsonLd}>
@@ -267,7 +288,7 @@ export default function WealthCareerPage() {
         </SectionCard>
 
         <SectionCard>
-          <SectionTitle eyebrow="SERVICE" title="다온 사주 재물·직업운 분석 — 9,900원">
+          <SectionTitle eyebrow="SERVICE" title={`다온 사주 재물·직업운 분석 — ${priceText(moneyJobPrice)}`}>
             <p>
               돈과 일에 대한 나의 기본 성향과 강점, 잘 맞는 업무 환경을 중심으로 정리해 드립니다.
               아래 포함 항목은 주문 화면의 재물·직업운 상품과 같은 내용입니다.
@@ -289,7 +310,7 @@ export default function WealthCareerPage() {
               <p className="text-[15px] font-semibold text-white">재물·직업운 분석</p>
               <p className="mt-0.5 text-[13px] text-white/70">무료 맛보기로 원국과 오행을 먼저 확인할 수 있습니다.</p>
             </div>
-            <p className="text-lg font-bold text-[#f0d18a]">{formatPrice(moneyJob?.price ?? 9900)}</p>
+            <p className="text-lg font-bold text-[#f0d18a]">{formatPrice(moneyJobPrice)}</p>
           </div>
         </SectionCard>
 
@@ -318,8 +339,8 @@ export default function WealthCareerPage() {
 
         <LandingCta
           title="2027년 내 돈과 일의 흐름, 무료 맛보기부터 확인해 보세요"
-          description="생년월일과 태어난 시간을 입력하면 사주 원국과 오행 분포, 핵심 성향을 0원으로 볼 수 있습니다. 재물과 직업을 더 깊이 살펴보려면 재물·직업운 분석 9,900원을 참고해 주세요."
-          priceNote="유료 분석: 연애운 9,900원 · 재물·직업운 9,900원 · 상세 14,900원 · 궁합 19,900원 · 종합 24,900원"
+          description={`생년월일과 태어난 시간을 입력하면 사주 원국과 오행 분포, 핵심 성향을 0원으로 볼 수 있습니다. 재물과 직업을 더 깊이 살펴보려면 재물·직업운 분석 ${priceText(moneyJobPrice)}을 참고해 주세요.`}
+          priceNote={buildPriceNote(products)}
         />
       </div>
     </LandingShell>

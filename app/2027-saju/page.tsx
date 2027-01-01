@@ -7,13 +7,20 @@ import {
   SectionCard,
   SectionTitle,
 } from "@/components/SeoLanding";
-import { ADMIN_PRODUCTS, formatPrice } from "@/lib/admin-products";
+import { formatPrice } from "@/lib/admin-products";
+import { getSiteConfig } from "@/lib/site-config";
 import {
   GUIDE_PAGES,
+  buildAllPriceAnswer,
+  buildPriceNote,
   landingJsonLd,
   landingMetadata,
+  priceOf,
+  priceText,
   type FaqItem,
 } from "@/lib/seo";
+
+export const dynamic = "force-dynamic";
 
 const PATH = "/2027-saju" as const;
 
@@ -21,35 +28,29 @@ const TITLE = "2027 정미년 신년운세 — 연·월·오행으로 보는 한
 const DESCRIPTION =
   "2027 정미년(丁未年) 신년운세 가이드. 정화와 미토가 만나는 해의 상징, 절기 기준 월별 흐름, 오행별 체크 포인트와 신년운세를 보는 순서를 정리했습니다. 무료 AI 사주 맛보기로 내 사주 원국부터 확인해 보세요.";
 
-const faqs: FaqItem[] = [
-  {
-    question: "2027년은 어떤 해인가요?",
-    answer:
-      "2027년은 육십갑자로 정미년(丁未年)입니다. 천간 정(丁)은 음(陰)의 화(火), 지지 미(未)는 토(土)이며 십이지신으로는 양(羊)에 해당합니다. 전통적으로 정화는 촛불·등불처럼 주변을 밝히는 불, 미토는 여름 끝자락의 마른 땅으로 결실을 저장하는 기운으로 상징됩니다.",
-  },
-  {
-    question: "신년운세는 사주에서 어떤 부분을 보나요?",
-    answer:
-      "한 해의 흐름은 세운(년운)이라 하여 그 해의 천간·지지를 내 사주 원국(년주·월주·일주·시주)과 함께 살펴봅니다. 일간과의 생·극 관계, 지지의 합·충, 부족하거나 넘치는 오행, 절기 기준 월운을 함께 보며 시기별로 어떤 점을 조심하고 활용할지 참고합니다.",
-  },
-  {
-    question: "생년월일만 입력해도 2027 신년운세를 볼 수 있나요?",
-    answer:
-      "네. 생년월일과 성별을 입력하면 년주·월주·일주와 오행 분포를 계산해 무료 사주 맛보기를 볼 수 있습니다. 태어난 시간(시진)까지 입력하면 시주가 더해져 원국이 한 층 구체적으로 완성됩니다.",
-  },
-  {
-    question: "2027 신년운세 리포트는 얼마인가요?",
-    answer:
-      "다온 사주의 무료 맛보기는 0원이며, 유료 분석은 연애운 9,900원, 재물·직업운 9,900원, 상세 사주 분석 14,900원, 궁합 분석 19,900원, 종합 사주 분석 24,900원입니다. 시기별 흐름과 전체 총평까지 담고 싶다면 종합 사주 분석을, 한 해의 돈과 일부터 살펴보고 싶다면 재물·직업운 분석을 참고할 수 있습니다. 실제 판매 가격은 홈페이지 주문 화면에 표시된 가격이 기준입니다.",
-  },
-];
-
-const jsonLd = landingJsonLd({
-  path: PATH,
-  name: TITLE,
-  description: DESCRIPTION,
-  faqs,
-});
+function buildFaqs(products: Array<{ id: string; name: string; price: number }>): FaqItem[] {
+  return [
+    {
+      question: "2027년은 어떤 해인가요?",
+      answer:
+        "2027년은 육십갑자로 정미년(丁未年)입니다. 천간 정(丁)은 음(陰)의 화(火), 지지 미(未)는 토(土)이며 십이지신으로는 양(羊)에 해당합니다. 전통적으로 정화는 촛불·등불처럼 주변을 밝히는 불, 미토는 여름 끝자락의 마른 땅으로 결실을 저장하는 기운으로 상징됩니다.",
+    },
+    {
+      question: "신년운세는 사주에서 어떤 부분을 보나요?",
+      answer:
+        "한 해의 흐름은 세운(년운)이라 하여 그 해의 천간·지지를 내 사주 원국(년주·월주·일주·시주)과 함께 살펴봅니다. 일간과의 생·극 관계, 지지의 합·충, 부족하거나 넘치는 오행, 절기 기준 월운을 함께 보며 시기별로 어떤 점을 조심하고 활용할지 참고합니다.",
+    },
+    {
+      question: "생년월일만 입력해도 2027 신년운세를 볼 수 있나요?",
+      answer:
+        "네. 생년월일과 성별을 입력하면 년주·월주·일주와 오행 분포를 계산해 무료 사주 맛보기를 볼 수 있습니다. 태어난 시간(시진)까지 입력하면 시주가 더해져 원국이 한 층 구체적으로 완성됩니다.",
+    },
+    {
+      question: "2027 신년운세 리포트는 얼마인가요?",
+      answer: buildAllPriceAnswer(products),
+    },
+  ];
+}
 
 const YEAR_SYMBOLS = [
   { label: "천간", value: "정(丁)", detail: "음(陰)의 화(火) · 촛불·등불 같은 불" },
@@ -121,7 +122,22 @@ export const metadata = landingMetadata({
   ],
 });
 
-export default function Saju2027Page() {
+export default async function Saju2027Page() {
+  // 가격은 관리자 설정(getSiteConfig)과 동기화해 표시가 드리프트되지 않게 합니다.
+  const config = await getSiteConfig();
+  const products = config.products.map((product) => ({
+    id: product.id,
+    name: product.name,
+    price: product.price,
+    description: product.description,
+  }));
+  const faqs = buildFaqs(products);
+  const jsonLd = landingJsonLd({
+    path: PATH,
+    name: TITLE,
+    description: DESCRIPTION,
+    faqs,
+  });
   return (
     <LandingShell active={PATH} jsonLd={jsonLd}>
       <LandingBreadcrumb label="2027 정미년 신년운세" />
@@ -289,7 +305,7 @@ export default function Saju2027Page() {
             </p>
           </SectionTitle>
           <div className="mt-5 grid gap-2.5 sm:grid-cols-2">
-            {ADMIN_PRODUCTS.map((product) => (
+            {products.map((product) => (
               <div
                 key={product.id}
                 className="flex items-start justify-between gap-3 rounded-2xl border border-white/[0.07] bg-[#08101b]/60 px-4 py-3.5"
@@ -337,8 +353,8 @@ export default function Saju2027Page() {
 
         <LandingCta
           title="2027년 내 사주부터 무료로 확인해 보세요"
-          description="생년월일과 태어난 시간을 입력하면 사주 원국과 오행 분포, 핵심 성향을 무료 AI 사주 맛보기로 볼 수 있습니다. 더 자세한 한 해의 흐름은 재물·직업운 9,900원, 종합 사주 분석 24,900원으로 확인할 수 있습니다."
-          priceNote="유료 분석: 연애운 9,900원 · 재물·직업운 9,900원 · 상세 14,900원 · 궁합 19,900원 · 종합 24,900원"
+          description={`생년월일과 태어난 시간을 입력하면 사주 원국과 오행 분포, 핵심 성향을 무료 AI 사주 맛보기로 볼 수 있습니다. 더 자세한 한 해의 흐름은 재물·직업운 ${priceText(priceOf(products, "money-job", 9900))}, 종합 사주 분석 ${priceText(priceOf(products, "comprehensive", 24900))}으로 확인할 수 있습니다.`}
+          priceNote={buildPriceNote(products)}
         />
       </div>
     </LandingShell>

@@ -7,7 +7,17 @@ import {
   SectionCard,
   SectionTitle,
 } from "@/components/SeoLanding";
-import { landingJsonLd, landingMetadata, type FaqItem } from "@/lib/seo";
+import { getSiteConfig } from "@/lib/site-config";
+import {
+  buildPriceNote,
+  landingJsonLd,
+  landingMetadata,
+  priceOf,
+  priceText,
+  type FaqItem,
+} from "@/lib/seo";
+
+export const dynamic = "force-dynamic";
 
 const PATH = "/zodiac" as const;
 
@@ -15,7 +25,10 @@ const TITLE = "2027 정미년 띠별 운세 — 12지신 띠별 운세 한눈에
 const DESCRIPTION =
   "2027 정미년(양띠의 해) 12지신 띠별 운세 허브. 쥐·소·호랑이·토끼·용·뱀·말·양·원숭이·닭·개·돼지띠의 2027년 흐름과 관계·일·재물 참고 포인트를 한 페이지에서 확인하고 무료 AI 사주로 더 자세히 볼 수 있습니다.";
 
-const faqs: FaqItem[] = [
+function buildFaqs(products: Array<{ id: string; name: string; price: number }>): FaqItem[] {
+  const moneyJobPrice = priceText(priceOf(products, "money-job", 9900));
+  const comprehensivePrice = priceText(priceOf(products, "comprehensive", 24900));
+  return [
   {
     question: "2027년은 무슨 띠의 해인가요?",
     answer:
@@ -33,17 +46,10 @@ const faqs: FaqItem[] = [
   },
   {
     question: "내 띠에 맞는 2027년 운세를 더 자세히 볼 수 있나요?",
-    answer:
-      "생년월일과 태어난 시간을 입력하면 무료 AI 사주 맛보기로 원국과 오행, 핵심 성향을 확인할 수 있습니다. 2027년의 재물·직업 흐름은 재물·직업운 분석 9,900원, 한 해 전체를 종합적으로 보려면 종합 사주 분석 24,900원을 참고할 수 있습니다.",
+    answer: `생년월일과 태어난 시간을 입력하면 무료 AI 사주 맛보기로 원국과 오행, 핵심 성향을 확인할 수 있습니다. 2027년의 재물·직업 흐름은 재물·직업운 분석 ${moneyJobPrice}, 한 해 전체를 종합적으로 보려면 종합 사주 분석 ${comprehensivePrice}을 참고할 수 있습니다.`,
   },
-];
-
-const jsonLd = landingJsonLd({
-  path: PATH,
-  name: TITLE,
-  description: DESCRIPTION,
-  faqs,
-});
+  ];
+}
 
 type Zodiac = {
   id: string;
@@ -255,7 +261,18 @@ export const metadata = landingMetadata({
   ],
 });
 
-export default function ZodiacPage() {
+export default async function ZodiacPage() {
+  const config = await getSiteConfig();
+  const products = config.products;
+  const faqs = buildFaqs(products);
+  const jsonLd = landingJsonLd({
+    path: PATH,
+    name: TITLE,
+    description: DESCRIPTION,
+    faqs,
+  });
+  const moneyJobPrice = priceOf(products, "money-job", 9900);
+  const comprehensivePrice = priceOf(products, "comprehensive", 24900);
   return (
     <LandingShell active={PATH} jsonLd={jsonLd}>
       <LandingBreadcrumb label="2027 띠별 운세" />
@@ -365,8 +382,8 @@ export default function ZodiacPage() {
 
         <LandingCta
           title="내 띠만으로는 부족하다면, 내 사주로 확인해 보세요"
-          description="생년월일과 태어난 시간을 입력하면 년주·월주·일주·시주와 오행 분포를 계산해 무료 AI 사주 맛보기를 볼 수 있습니다. 2027년 재물·직업 흐름은 재물·직업운 9,900원, 한 해 전체는 종합 사주 분석 24,900원으로 확인할 수 있습니다."
-          priceNote="유료 분석: 연애운 9,900원 · 재물·직업운 9,900원 · 상세 14,900원 · 궁합 19,900원 · 종합 24,900원"
+          description={`생년월일과 태어난 시간을 입력하면 년주·월주·일주·시주와 오행 분포를 계산해 무료 AI 사주 맛보기를 볼 수 있습니다. 2027년 재물·직업 흐름은 재물·직업운 ${priceText(moneyJobPrice)}, 한 해 전체는 종합 사주 분석 ${priceText(comprehensivePrice)}으로 확인할 수 있습니다.`}
+          priceNote={buildPriceNote(products)}
         />
       </div>
     </LandingShell>

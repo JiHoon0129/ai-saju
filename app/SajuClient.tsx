@@ -49,7 +49,9 @@ function rememberRecentOrder(entry: RecentOrderEntry) {
 // 시진(時柱) 경계: 2시간 단위 12시진.
 // 경계 시각을 그대로 보내면 시주가 한 칸 밀리므로,
 // 각 시진의 안쪽(중간) 시각을 서버 계산에 사용합니다.
-// 자시는 날짜(일주)가 바뀌는 23:00~24:00과 00:00~01:00을 나눕니다.
+// 자시 안내: 이 서비스는 야자시설(sect=2)을 따릅니다.
+//  · 23:00~24:00에 태어나면 일주는 당일(그 날짜) 그대로이고 시주만 다음 날의 자시 간지로 계산됩니다.
+//  · 00:00~01:00에 태어나면 날짜가 바뀌어 그 날짜의 일주·자시로 계산됩니다.
 const BIRTH_TIME_OPTIONS = [
   { value: "00:30", label: "자시 (00:00 ~ 01:00)" },
   { value: "02:00", label: "축시 (01:00 ~ 03:00)" },
@@ -63,8 +65,16 @@ const BIRTH_TIME_OPTIONS = [
   { value: "18:00", label: "유시 (17:00 ~ 19:00)" },
   { value: "20:00", label: "술시 (19:00 ~ 21:00)" },
   { value: "22:00", label: "해시 (21:00 ~ 23:00)" },
-  { value: "23:30", label: "자시 (23:00 ~ 24:00)" },
+  { value: "23:30", label: "자시 (23:00 ~ 24:00 · 일주는 당일)" },
 ];
+
+// 한국 서머타임(일광절약시간) 시행 연도 — 이 해에 태어났다면 자동 보정 옵션을 보여줍니다.
+const KOREAN_DST_YEARS = [1948, 1949, 1950, 1951, 1955, 1956, 1957, 1958, 1959, 1960, 1987, 1988];
+
+function isDstBirthYear(birthDate: string) {
+  const year = Number(String(birthDate).slice(0, 4));
+  return KOREAN_DST_YEARS.includes(year);
+}
 
 function getBirthTimeLabel(value: string) {
   return BIRTH_TIME_OPTIONS.find((option) => option.value === value)?.label || value;
@@ -190,7 +200,6 @@ export default function Home({
     | "service"
     | "guide"
     | "support"
-    | "legal"
   >("home");
 
   const [analysis, setAnalysis] = useState("");
@@ -212,15 +221,14 @@ export default function Home({
 
   const [loading, setLoading] = useState(false);
 
-  const [legalPage, setLegalPage] = useState<"terms" | "privacy" | "refund" | "business">("terms");
-
   const [birthDate, setBirthDate] = useState("");
   const [birthTime, setBirthTime] = useState("");
   const [gender, setGender] = useState<"남성" | "여성" | "">("");
-  // 양력/음력(윤달)·태어난 시간 모름 입력
+  // 양력/음력(윤달)·태어난 시간 모름·서머타임 보정 입력
   const [calendarType, setCalendarType] = useState<"solar" | "lunar">("solar");
   const [isLeapMonth, setIsLeapMonth] = useState(false);
   const [timeUnknown, setTimeUnknown] = useState(false);
+  const [dstCorrection, setDstCorrection] = useState(true);
   // 무료 분석 결과 헤더(서버가 변환·계산한 값)
   const [resultMeta, setResultMeta] = useState<{
     solarDate: string;
@@ -228,6 +236,14 @@ export default function Home({
     inputCalendar: "solar" | "lunar";
     isLeapMonth: boolean;
     timeUnknown: boolean;
+    dst?: {
+      applied?: boolean;
+      inDstPeriod?: boolean;
+      note?: string;
+      standardDate?: string;
+      standardTime?: string;
+      periodLabel?: string;
+    };
   } | null>(null);
   const mobileMenuRef = useRef<HTMLDetailsElement | null>(null);
 
@@ -241,6 +257,7 @@ export default function Home({
   const [partnerName, setPartnerName] = useState("");
   const [partnerBirthDate, setPartnerBirthDate] = useState("");
   const [partnerBirthTime, setPartnerBirthTime] = useState("");
+  const [partnerDstCorrection, setPartnerDstCorrection] = useState(true);
   const [partnerGender, setPartnerGender] = useState<"남성" | "여성" | "">("");
   const [agreed, setAgreed] = useState(false);
   const [orderLoading, setOrderLoading] = useState(false);
@@ -407,6 +424,7 @@ export default function Home({
           calendarType,
           isLeapMonth: calendarType === "lunar" && isLeapMonth,
           timeUnknown,
+          dstCorrection,
         }),
       });
 
@@ -450,6 +468,14 @@ export default function Home({
               solarDate?: string;
               inputCalendar?: "solar" | "lunar";
               isLeapMonth?: boolean;
+              dst?: {
+                applied?: boolean;
+                inDstPeriod?: boolean;
+                note?: string;
+                standardDate?: string;
+                standardTime?: string;
+                periodLabel?: string;
+              };
             };
 
             if (meta.fourPillars && meta.fiveElements) {
@@ -462,6 +488,7 @@ export default function Home({
               inputCalendar: meta.inputCalendar === "lunar" ? "lunar" : calendarType,
               isLeapMonth: meta.isLeapMonth === true,
               timeUnknown: meta.timeUnknown === true || timeUnknown,
+              dst: meta.dst,
             });
           } catch (error) {
             console.error("saju meta parse error", error);
@@ -623,6 +650,7 @@ export default function Home({
             calendarType,
             isLeapMonth: calendarType === "lunar" && isLeapMonth,
             timeUnknown,
+            dstCorrection,
           },
           depositorName: depositorName.trim(),
           partner: selectedProduct?.needsPartner
@@ -631,6 +659,7 @@ export default function Home({
                 birthDate: partnerBirthDate,
                 birthTime: partnerBirthTime,
                 gender: partnerGender,
+                dstCorrection: partnerDstCorrection,
               }
             : null,
           note: note.trim(),
@@ -1021,10 +1050,9 @@ export default function Home({
                 <a href={SAMPLE_PDF_URL} target="_blank" rel="noreferrer" className="hover:text-[#d8b46a]">샘플 PDF</a>
                 <a href="/login" className="hover:text-[#d8b46a]">로그인</a>
                 <a href="/mypage" className="hover:text-[#d8b46a]">마이페이지</a>
-                <button onClick={() => { setLegalPage("terms"); setStep("legal"); }} className="hover:text-[#d8b46a]">이용약관</button>
-                <button onClick={() => { setLegalPage("privacy"); setStep("legal"); }} className="hover:text-[#d8b46a]">개인정보처리방침</button>
-                <button onClick={() => { setLegalPage("refund"); setStep("legal"); }} className="hover:text-[#d8b46a]">환불정책</button>
-                <button onClick={() => { setLegalPage("business"); setStep("legal"); }} className="hover:text-[#d8b46a]">사업자 정보</button>
+                <a href="/terms" className="hover:text-[#d8b46a]">이용약관</a>
+                <a href="/privacy" className="hover:text-[#d8b46a]">개인정보처리방침</a>
+                <a href="/refund" className="hover:text-[#d8b46a]">환불정책</a>
               </div>
 
               <div className="mt-5 space-y-1.5 text-[13px] leading-6 text-white/60 sm:text-[15px] sm:leading-6">
@@ -1173,10 +1201,23 @@ export default function Home({
                     />
                     <span>태어난 시간을 몰라요 (시주 제외)</span>
                   </label>
+                  {!timeUnknown && isDstBirthYear(birthDate) && (
+                    <label className="mt-3 flex min-h-[48px] cursor-pointer items-center gap-3 rounded-2xl border border-[#d8b46a]/30 bg-[#d8b46a]/[0.06] px-4 py-3 text-[15px] text-white/85">
+                      <input
+                        type="checkbox"
+                        checked={dstCorrection}
+                        onChange={(e) => setDstCorrection(e.target.checked)}
+                        className="h-5 w-5 accent-[#d8b46a]"
+                      />
+                      <span>서머타임 시계 시각 자동 보정 (표준시 -1시간)</span>
+                    </label>
+                  )}
                   <p className="mt-2 text-[13px] leading-6 text-white/60">
                     {timeUnknown
                       ? "태어난 시간을 모르면 시주를 제외한 년·월·일주 3기둥으로 풀이합니다. 시간을 임의로 채우지 않습니다."
-                      : "시진은 2시간 단위입니다. 정확한 출생시간을 모르면 '태어난 시간을 몰라요'를 체크해 주세요."}
+                      : isDstBirthYear(birthDate)
+                        ? "이 해는 한국 서머타임(일광절약시간)이 시행되었던 해입니다. 기본으로 서머타임 시계 시각을 표준시로 1시간 되돌려 계산합니다."
+                        : "시진은 2시간 단위입니다. 정확한 출생시간을 모르면 '태어난 시간을 몰라요'를 체크해 주세요. 23:00~24:00 자시는 일주가 당일에 유지됩니다(야자시설)."}
                   </p>
                 </div>
 
@@ -1301,6 +1342,12 @@ export default function Home({
               {isEffectiveTimeUnknown && (
                 <p className="mt-4 rounded-xl border border-[#d8b46a]/25 bg-[#d8b46a]/[0.06] px-4 py-3 text-[15px] leading-6 text-white/85">
                   태어난 시간을 몰라 시주를 제외하고 년주·월주·일주 3기둥으로 풀이했습니다.
+                </p>
+              )}
+              {resultMatchesInput && resultMeta?.dst?.applied && (
+                <p className="mt-4 rounded-xl border border-[#d8b46a]/25 bg-[#d8b46a]/[0.06] px-4 py-3 text-[15px] leading-6 text-white/85">
+                  {resultMeta.dst.note ||
+                    `서머타임 시계 시각을 표준시 ${resultMeta.dst.standardTime || ""} 기준으로 환산해 계산했습니다.`}
                 </p>
               )}
             </div>
@@ -1744,6 +1791,12 @@ export default function Home({
                               <input type="checkbox" checked={timeUnknown} onChange={(e) => setTimeUnknown(e.target.checked)} className="h-5 w-5 accent-[#d8b46a]" />
                               <span>태어난 시간 모름 (시주 제외)</span>
                             </label>
+                            {!timeUnknown && isDstBirthYear(birthDate) && (
+                              <label className="mt-2.5 flex min-h-[46px] cursor-pointer items-center gap-3 rounded-xl border border-[#d8b46a]/30 bg-[#d8b46a]/[0.06] px-4 py-2.5 text-[15px] text-white/85">
+                                <input type="checkbox" checked={dstCorrection} onChange={(e) => setDstCorrection(e.target.checked)} className="h-5 w-5 accent-[#d8b46a]" />
+                                <span>서머타임 자동 보정 (표준시 -1시간)</span>
+                              </label>
+                            )}
                           </div>
                         </div>
 
@@ -1903,6 +1956,12 @@ export default function Home({
                           <p className="mt-1.5 text-[13px] text-white/70">
                             {partnerBirthTime ? partnerBirthTimeLabel : "시진(2시간) 단위로 선택해주세요."}
                           </p>
+                          {isDstBirthYear(partnerBirthDate) && (
+                            <label className="mt-2.5 flex min-h-[46px] cursor-pointer items-center gap-3 rounded-xl border border-[#d8b46a]/30 bg-[#d8b46a]/[0.06] px-4 py-2.5 text-[15px] text-white/85">
+                              <input type="checkbox" checked={partnerDstCorrection} onChange={(e) => setPartnerDstCorrection(e.target.checked)} className="h-5 w-5 accent-[#d8b46a]" />
+                              <span>서머타임 자동 보정 (표준시 -1시간)</span>
+                            </label>
+                          )}
                         </div>
                       </div>
 
@@ -2365,30 +2424,6 @@ export default function Home({
         </section>
       )}
 
-      {step === "legal" && (
-        <section className="min-h-screen bg-[#070b13] px-5 py-10 sm:px-6 sm:py-14">
-          <div className="mx-auto max-w-3xl">
-            <button onClick={() => setStep("home")} className="mb-8 text-[15px] text-white/70 hover:text-[#e7c982]">← 홈으로</button>
-            <div className="mb-6 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
-              {[
-                ["terms", "이용약관"], ["privacy", "개인정보처리방침"], ["refund", "환불정책"], ["business", "사업자 정보"]
-              ].map(([key, label]) => (
-                <button key={key} onClick={() => setLegalPage(key as typeof legalPage)} className={`min-h-[44px] touch-manipulation rounded-full border px-3 py-2 text-[15px] font-medium sm:px-4 ${
-                  legalPage === key
-                    ? "border-[#d8b46a] bg-[#d8b46a]/10 text-[#f0d18a]"
-                    : "border-white/10 text-white/70"
-                }`}>{label}</button>
-              ))}
-            </div>
-            <div className="rounded-[28px] border border-[#d8b46a]/20 bg-white/[0.035] p-6 sm:p-8">
-              {legalPage === "terms" && <div><h2 className="text-2xl font-semibold text-white">이용약관</h2><div className="mt-6 space-y-5 text-[15px] leading-7 text-white/75"><p><b className="text-[#e7c982]">제1조 목적</b><br/>본 약관은 다온 사주 서비스의 이용과 관련한 기본적인 사항을 정하는 것을 목적으로 합니다.</p><p><b className="text-[#e7c982]">제2조 서비스의 성격</b><br/>본 서비스는 사주 해석을 참고한 AI 콘텐츠를 제공합니다. 결과는 오락 및 참고 목적이며 특정 미래를 보장하지 않습니다.</p><p><b className="text-[#e7c982]">제3조 유료 서비스</b><br/>유료 서비스는 계좌이체(무통장입금)로 주문을 접수하며, 상품 내용과 가격은 주문 화면에 표시합니다. 입금이 확인된 후 분석이 시작됩니다.</p></div></div>}
-              {legalPage === "privacy" && <div><h2 className="text-2xl font-semibold text-white">개인정보처리방침</h2><div className="mt-6 space-y-5 text-[15px] leading-7 text-white/75"><p><b className="text-[#e7c982]">수집 항목</b><br/>사주 분석에 필요한 생년월일·태어난 시간·성별, 주문 접수를 위한 이름·연락처·이메일·입금자명을 수집합니다.</p><p><b className="text-[#e7c982]">이용 목적</b><br/>사주 분석 제공, 주문·입금 확인, 결과 발송, 서비스 운영 및 문의 응대를 위한 목적으로 사용합니다.</p><p><b className="text-[#e7c982]">보관 및 파기</b><br/>실제 운영 시 항목별 보관 기간과 파기 절차를 법령 및 서비스 정책에 맞게 확정합니다.</p></div></div>}
-              {legalPage === "refund" && <div><h2 className="text-2xl font-semibold text-white">환불정책</h2><div className="mt-6 space-y-5 text-[15px] leading-7 text-white/75"><p><b className="text-[#e7c982]">입금 전</b><br/>상품 내용과 가격을 확인한 후 주문할 수 있으며, 입금 전에는 주문을 취소할 수 있습니다.</p><p><b className="text-[#e7c982]">입금 후</b><br/>분석이 시작되기 전까지는 환불이 가능합니다. 분석이 시작된 이후에는 디지털 콘텐츠 제공이 개시된 것으로 보아 환불이 제한될 수 있으며, 이 경우 주문 화면과 주문 안내에 명확히 표시합니다.</p></div></div>}
-              {legalPage === "business" && <div><h2 className="text-2xl font-semibold text-white">사업자 정보</h2><div className="mt-6 rounded-2xl border border-white/[0.06] bg-[#0a1019] p-5 text-[15px] leading-8 text-white/70"><p>브랜드명: <span className="text-white/70">{BUSINESS_INFO.brandName}</span></p><p>상호: <span className="text-white/70">{BUSINESS_INFO.operatorName} ({BUSINESS_INFO.taxType})</span></p><p>대표자: <span className="text-white/70">{BUSINESS_INFO.representative}</span></p><p>사업자등록번호: <span className="text-white/70">{BUSINESS_INFO.registrationNumber}</span></p><p>사업장 소재지: <span className="text-white/70">{BUSINESS_INFO.address}</span></p></div></div>}
-            </div>
-          </div>
-        </section>
-      )}
 
     </main>
   );

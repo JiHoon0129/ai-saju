@@ -2,7 +2,7 @@
 // 서버 전용 코드가 없는 순수 함수 모음이라 단독 테스트도 가능합니다.
 
 import type { ReportValidation } from "./order-types";
-import { getFullSectionList, getReportSpec } from "./report-spec";
+import { REPORT_SPECS, getFullSectionList, getReportSpec } from "./report-spec";
 
 export type ValidateSajuReportInput = {
   text: string;
@@ -13,6 +13,12 @@ export type ValidateSajuReportInput = {
   timeUnknown?: boolean;
   /** 궁합 상대방이 태어난 시간을 몰라 시주를 제외했는지 */
   partnerTimeUnknown?: boolean;
+  /** 계산된 원국(간지 일치 검사용) */
+  fourPillars?: { year: string; month: string; day: string; time: string } | null;
+  fiveElements?: { wood: number; fire: number; earth: number; metal: number; water: number } | null;
+  timeUnknownPillars?: boolean;
+  partnerFourPillars?: { year: string; month: string; day: string; time: string } | null;
+  partnerTimeUnknownPillars?: boolean;
 };
 
 export type ParsedHeading = {
@@ -22,9 +28,31 @@ export type ParsedHeading = {
 };
 
 const HEADING_RE = /^\s*(?:#{1,6}\s*)?(\d{1,2})\s*[\.\)]\s*(.+?)\s*$/;
+const SENTENCE_ENDING_RE =
+  /(니다|합니다|입니다|됩니다|습니다|어요|아요|해요|예요|이에요|였다|이다|한다|보입니다|있습니다|없습니다)[\s.!?…]*$/;
 
-export function parseHeadings(text: string): ParsedHeading[] {
+const ALL_SECTION_KEYWORDS: string[] = (() => {
+  const keywords = new Set<string>();
+  const specs = [...Object.values(REPORT_SPECS), getReportSpec("__generic__")];
+  for (const spec of specs) {
+    for (const section of [getFullSectionList("__generic__")[0], ...spec.sections]) {
+      for (const keyword of section.match) keywords.add(keyword);
+    }
+  }
+  return [...keywords];
+})();
+
+/**
+ * 번호 제목(섹션 제목)만 뽑습니다.
+ * 본문 안의 번호 목록(예: "1. 첫 번째 항목처럼 보이는 문장입니다.")이
+ * 섹션 제목으로 오인되지 않도록, 문장부호·서술형 어미로 끝나거나
+ * 알려진 섹션 키워드가 없는 줄은 제외합니다.
+ */
+export function parseHeadings(text: string, productId?: string): ParsedHeading[] {
   const headings: ParsedHeading[] = [];
+  const keywords = productId && REPORT_SPECS[productId]
+    ? getFullSectionList(productId).flatMap((section) => section.match)
+    : ALL_SECTION_KEYWORDS;
 
   for (const line of text.split(/\r?\n/)) {
     const match = line.match(HEADING_RE);
@@ -32,6 +60,10 @@ export function parseHeadings(text: string): ParsedHeading[] {
 
     const title = match[2].replace(/\*\*/g, "").trim();
     if (!title) continue;
+    if (/[.!?…]$/.test(title)) continue;
+    if (SENTENCE_ENDING_RE.test(title)) continue;
+    if (/[.!?]\s/.test(title)) continue;
+    if (!keywords.some((keyword) => title.includes(keyword))) continue;
 
     headings.push({
       number: Number(match[1]),
@@ -142,7 +174,7 @@ function validateText(
   }
 
   // 4) 필수 섹션 (순서대로 하나씩 매칭)
-  const headings = parseHeadings(trimmed);
+  const headings = parseHeadings(trimmed, productId);
   const missingSections: string[] = [];
   let pointer = 0;
   let originMatched = false;
@@ -221,6 +253,33 @@ function validateText(
   return { issues, headings, charCount };
 }
 
+/** M12: 프로그램이 계산한 원국 간지가 본문에 실제로 등장하는지 검사합니다. */
+function validatePillars(
+  text: string,
+  fourPillars: { year: string; month: string; day: string; time: string } | null | undefined,
+  timeUnknown: boolean,
+  label: string
+): string[] {
+  if (!fourPillars) return [];
+  const issues: string[] = [];
+  const entries: Array<[string, string, boolean]> = [
+    ["연주", fourPillars.year, false],
+    ["월주", fourPillars.month, false],
+    ["일주", fourPillars.day, false],
+    ["시주", fourPillars.time, timeUnknown],
+  ];
+  for (const [name, value, skip] of entries) {
+    const ganZhi = String(value ?? "").trim();
+    if (!ganZhi || skip) continue;
+    if (!text.includes(ganZhi)) {
+      issues.push(
+        `${label}계산된 ${name} 간지(${ganZhi})가 본문에 그대로 나타나지 않습니다.`
+      );
+    }
+  }
+  return issues;
+}
+
 function validatePdf(pdf: Uint8Array | Buffer | null | undefined) {
   const issues: string[] = [];
 
@@ -292,6 +351,26 @@ export function validateSajuReport(
     timeUnknown: input.timeUnknown === true,
   });
   issues.push(...textResult.issues);
+
+  // 계산된 원국 간지와 본문이 일치하는지 검사합니다. (3기둥 timeUnknown은 시주 제외)
+  if (input.text) {
+    issues.push(
+      ...validatePillars(
+        input.text,
+        input.fourPillars,
+        input.timeUnknown === true || input.timeUnknownPillars === true,
+        "고객 "
+      )
+    );
+    issues.push(
+      ...validatePillars(
+        input.text,
+        input.partnerFourPillars,
+        input.partnerTimeUnknown === true || input.partnerTimeUnknownPillars === true,
+        "상대방 "
+      )
+    );
+  }
 
   if (
     input.partnerRequired &&

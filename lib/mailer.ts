@@ -3,10 +3,11 @@ import "server-only";
 import nodemailer from "nodemailer";
 
 // 이메일 발송 설정은 표준 환경변수로 합니다.
-// - Resend: RESEND_API_KEY (+ MAIL_FROM 또는 RESEND_FROM)
-// - SMTP: SMTP_HOST / SMTP_PORT / SMTP_USER / SMTP_PASS (+ SMTP_FROM 또는 MAIL_FROM)
+// - SMTP 우선: SMTP_HOST / SMTP_PORT / SMTP_USER / SMTP_PASS (+ SMTP_FROM 또는 MAIL_FROM)
+// - Resend 대체(fallback): RESEND_API_KEY (+ MAIL_FROM 또는 RESEND_FROM)
 // 어느 쪽도 설정되지 않으면 sendMail은 예외를 던지지 않고
 // status: "smtp_not_configured"를 돌려줍니다.
+// (운영 환경에 RESEND_API_KEY가 남아 있어도 SMTP가 설정돼 있으면 SMTP를 먼저 사용합니다.)
 
 export type MailProvider = "resend" | "smtp";
 
@@ -71,16 +72,8 @@ export function getMailConfig(): MailConfig {
   const from =
     env("MAIL_FROM") || env("SMTP_FROM") || env("RESEND_FROM") || "";
 
-  const resendKey = env("RESEND_API_KEY");
-  if (resendKey) {
-    return {
-      configured: true,
-      provider: "resend",
-      resendKey,
-      from: from || "다온사주 <onboarding@resend.dev>",
-    };
-  }
-
+  // SMTP 환경변수(SMTP_HOST·SMTP_USER·SMTP_PASS)가 모두 있으면 SMTP를 우선 사용합니다.
+  // RESEND_API_KEY는 SMTP가 없을 때만 쓰는 fallback으로 보존합니다.
   const host = env("SMTP_HOST");
   const user = env("SMTP_USER");
   const pass = env("SMTP_PASS");
@@ -100,6 +93,16 @@ export function getMailConfig(): MailConfig {
       user,
       pass,
       from: from || user,
+    };
+  }
+
+  const resendKey = env("RESEND_API_KEY");
+  if (resendKey) {
+    return {
+      configured: true,
+      provider: "resend",
+      resendKey,
+      from: from || "다온사주 <onboarding@resend.dev>",
     };
   }
 
@@ -234,7 +237,7 @@ export async function sendMail(message: MailMessage): Promise<MailResult> {
       ok: false,
       status: "smtp_not_configured",
       error:
-        "이메일 발송 설정이 없습니다. RESEND_API_KEY 또는 SMTP_HOST·SMTP_USER·SMTP_PASS 환경변수를 설정해 주세요.",
+        "이메일 발송 설정이 없습니다. SMTP_HOST·SMTP_USER·SMTP_PASS 또는 RESEND_API_KEY 환경변수를 설정해 주세요.",
     };
   }
 

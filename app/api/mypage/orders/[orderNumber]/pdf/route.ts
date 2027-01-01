@@ -67,23 +67,32 @@ export async function POST(request: Request, context: RouteContext) {
       );
     }
 
-    const customerSaju = calculateSaju(order.birthDate, order.birthTime, order.gender);
+    const customerSaju = calculateSaju(order.birthDate, order.birthTime, order.gender, {
+      dstCorrection: order.dstCorrection !== false,
+    });
     const partnerSaju =
       order.partner && order.partner.birthDate
-        ? calculateSaju(order.partner.birthDate, order.partner.birthTime, order.partner.gender)
+        ? calculateSaju(order.partner.birthDate, order.partner.birthTime, order.partner.gender, {
+            dstCorrection: order.partner.dstCorrection !== false,
+          })
         : null;
 
-    const pdf = buildSajuPdf({
+    const pdf = await buildSajuPdf({
       result: analysis,
+      productId: order.productId,
       productName: order.productName,
       birthDate: order.birthDate,
       birthTime: order.birthTime,
       gender: order.gender,
+      dstCorrection: order.dstCorrection !== false,
       customerName: order.customerName,
       orderNumber: order.orderNumber,
       generatedAt: new Date().toISOString(),
       fourPillars: customerSaju?.fourPillars ?? null,
       fiveElements: customerSaju?.fiveElements ?? null,
+      sipsin: customerSaju?.sipsin ?? null,
+      elementAnalysis: customerSaju?.elementAnalysis ?? null,
+      dstNote: customerSaju?.dst.applied ? customerSaju.dst.note : undefined,
       partnerName: order.partner?.name ?? "",
       partnerFourPillars: partnerSaju?.fourPillars ?? null,
       partnerFiveElements: partnerSaju?.fiveElements ?? null,

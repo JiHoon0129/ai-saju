@@ -37,6 +37,44 @@ export type FaqItem = {
   answer: string;
 };
 
+/** 랜딩 페이지 가격 문구를 관리자 설정(getSiteConfig)과 동기화하기 위한 도우미 */
+export type PriceProduct = { id: string; name: string; price: number };
+
+const PRICE_SHORT_LABEL: Record<string, string> = {
+  love: "연애운",
+  "money-job": "재물·직업운",
+  detail: "상세",
+  compatibility: "궁합",
+  comprehensive: "종합",
+};
+
+export const PRICE_PRODUCT_ORDER = ["love", "money-job", "detail", "compatibility", "comprehensive"];
+
+export function priceText(price: number) {
+  return `${Number(price).toLocaleString("ko-KR")}원`;
+}
+
+export function priceOf(products: PriceProduct[], id: string, fallback: number) {
+  const found = products.find((product) => product.id === id);
+  return found && Number.isFinite(found.price) ? found.price : fallback;
+}
+
+export function buildPriceNote(products: PriceProduct[]) {
+  return `유료 분석: ${PRICE_PRODUCT_ORDER.map(
+    (id) => `${PRICE_SHORT_LABEL[id]} ${priceText(priceOf(products, id, 0))}`
+  ).join(" · ")}`;
+}
+
+export function buildAllPriceAnswer(products: PriceProduct[]) {
+  return `다온 사주의 무료 맛보기는 0원이며, 유료 분석은 연애운 ${priceText(
+    priceOf(products, "love", 9900)
+  )}, 재물·직업운 ${priceText(priceOf(products, "money-job", 9900))}, 상세 사주 분석 ${priceText(
+    priceOf(products, "detail", 14900)
+  )}, 궁합 분석 ${priceText(priceOf(products, "compatibility", 19900))}, 종합 사주 분석 ${priceText(
+    priceOf(products, "comprehensive", 24900)
+  )}입니다. 시기별 흐름과 전체 총평까지 담고 싶다면 종합 사주 분석을, 한 해의 돈과 일부터 살펴보고 싶다면 재물·직업운 분석을 참고할 수 있습니다. 실제 판매 가격은 홈페이지 주문 화면에 표시된 가격이 기준입니다.`;
+}
+
 export function landingMetadata({
   path,
   title,
