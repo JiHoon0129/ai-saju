@@ -261,11 +261,11 @@ export default function ZodiacPage() {
       <LandingBreadcrumb label="2027 띠별 운세" />
 
       <header className="text-center sm:text-left">
-        <p className="text-[11px] font-semibold tracking-[0.22em] text-[#d8b46a]">2027 ZODIAC</p>
+        <p className="text-[13px] font-semibold tracking-[0.22em] text-[#d8b46a]">2027 ZODIAC</p>
         <h1 className="mt-3 break-keep text-3xl font-semibold leading-tight tracking-tight text-[#f2d99b] sm:text-4xl">
           2027 정미년 띠별 운세 — 12지신 한눈에 보기
         </h1>
-        <p className="mt-4 break-keep text-sm leading-7 text-white/60 sm:text-[15px]">
+        <p className="mt-4 break-keep text-[15px] leading-7 text-white/60 sm:text-[15px]">
           2027년은 십이지신 중 <strong className="text-[#e7c982]">양(羊)띠</strong>의 해입니다. 아래
           12개 카드에서 내 띠(또는 궁금한 띠)의 2027 정미년 흐름과 관계·일·재물 참고 포인트를 빠르게
           확인해 보세요. 띠별 운세는 지지 한 글자만 본 요약으로, 자세한 풀이는 생년월일시로 계산한
@@ -274,19 +274,19 @@ export default function ZodiacPage() {
       </header>
 
       <div className="mt-7 rounded-[22px] border border-[#d8b46a]/15 bg-white/[0.035] p-4 sm:p-5">
-        <p className="text-[11px] font-semibold tracking-[0.18em] text-[#d8b46a]">띠 바로가기</p>
+        <p className="text-[13px] font-semibold tracking-[0.18em] text-[#d8b46a]">띠 바로가기</p>
         <div className="mt-3 grid grid-cols-4 gap-2 sm:grid-cols-6">
           {ZODIACS.map((z) => (
             <a
               key={z.id}
               href={`#${z.id}`}
-              className="rounded-full border border-white/10 bg-[#08101b]/60 px-2 py-2 text-center text-[11px] font-medium text-white/70 transition hover:border-[#d8b46a]/50 hover:text-[#ead29a] sm:text-xs"
+              className="rounded-full border border-white/10 bg-[#08101b]/60 px-2 py-2 text-center text-[13px] font-medium text-white/70 transition hover:border-[#d8b46a]/50 hover:text-[#ead29a] sm:text-[15px]"
             >
               {z.emoji} {z.name}
             </a>
           ))}
         </div>
-        <p className="mt-3 break-keep text-[11px] leading-5 text-white/40">
+        <p className="mt-3 break-keep text-[13px] leading-6 text-white/65">
           사주에서 태어난 해의 띠는 입춘(2027년 2월 4일 무렵)을 기준으로 바뀝니다. 양력 1~2월 초에
           태어났다면 전 해 띠로 계산될 수 있으니 만세력 기준으로 확인해 보세요.
         </p>
@@ -308,24 +308,24 @@ export default function ZodiacPage() {
               </span>
               <div>
                 <h2 className="text-lg font-semibold text-white">
-                  {z.name} <span className="text-sm font-normal text-[#d8b46a]">({z.hanja})</span>
+                  {z.name} <span className="text-[15px] font-normal text-[#d8b46a]">({z.hanja})</span>
                 </h2>
-                <p className="mt-0.5 text-[11px] leading-5 text-white/40">{z.years}</p>
+                <p className="mt-0.5 text-[13px] leading-6 text-white/65">{z.years}</p>
               </div>
             </div>
-            <p className="mt-4 text-sm font-semibold text-[#f0d18a]">{z.headline}</p>
-            <p className="mt-1 text-[11px] text-white/40">{z.relation}</p>
-            <p className="mt-3 break-keep text-sm leading-7 text-white/60">{z.summary}</p>
+            <p className="mt-4 text-[15px] font-semibold text-[#f0d18a]">{z.headline}</p>
+            <p className="mt-1 text-[13px] text-white/65">{z.relation}</p>
+            <p className="mt-3 break-keep text-[15px] leading-7 text-white/60">{z.summary}</p>
             <ul className="mt-4 space-y-1.5 border-t border-white/[0.07] pt-3">
               {z.points.map((point) => (
-                <li key={point} className="break-keep text-xs leading-6 text-white/50">
+                <li key={point} className="break-keep text-[15px] leading-6 text-white/75">
                   · {point}
                 </li>
               ))}
             </ul>
             <Link
               href="/?start=1"
-              className="mt-4 inline-flex text-xs font-semibold text-[#e7c982] underline decoration-[#d8b46a]/40 underline-offset-2 hover:text-white"
+              className="mt-4 inline-flex text-[15px] font-semibold text-[#e7c982] underline decoration-[#d8b46a]/40 underline-offset-2 hover:text-white"
             >
               내 사주로 2027년 더 자세히 보기 →
             </Link>
@@ -349,14 +349,14 @@ export default function ZodiacPage() {
               ["2027 세운", "정미년의 정화·미토가 내 원국과 생·극·합·충을 이루는지 함께 살펴봅니다."],
             ].map(([title, desc]) => (
               <div key={title} className="rounded-2xl border border-white/[0.07] bg-[#08101b]/60 p-4">
-                <h3 className="text-sm font-semibold text-[#f0d18a]">{title}</h3>
-                <p className="mt-1.5 break-keep text-xs leading-6 text-white/50">{desc}</p>
+                <h3 className="text-[15px] font-semibold text-[#f0d18a]">{title}</h3>
+                <p className="mt-1.5 break-keep text-[15px] leading-6 text-white/75">{desc}</p>
               </div>
             ))}
           </div>
         </SectionCard>
 
-        <div className="rounded-[22px] border border-white/[0.07] bg-white/[0.02] p-4 text-[11px] leading-6 text-white/40 sm:p-5 sm:text-xs">
+        <div className="rounded-[22px] border border-white/[0.07] bg-white/[0.02] p-4 text-[13px] leading-6 text-white/65 sm:p-5 sm:text-[15px]">
           띠별 운세는 전통적인 십이지 해석을 참고한 정보이며, 특정한 결과를 단정하거나 보장하지
           않습니다. 관계·건강·돈에 관한 큰 결정은 현실의 조건과 전문가의 조언을 함께 살펴 주세요.
         </div>

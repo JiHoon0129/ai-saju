@@ -133,11 +133,11 @@ export default function WealthCareerPage() {
       <LandingBreadcrumb label="재물·직업운 가이드" />
 
       <header className="text-center sm:text-left">
-        <p className="text-[11px] font-semibold tracking-[0.22em] text-[#d8b46a]">WEALTH &amp; CAREER</p>
+        <p className="text-[13px] font-semibold tracking-[0.22em] text-[#d8b46a]">WEALTH &amp; CAREER</p>
         <h1 className="mt-3 break-keep text-3xl font-semibold leading-tight tracking-tight text-[#f2d99b] sm:text-4xl">
           2027 재물운·직업운 가이드 — 사주로 보는 돈과 일의 흐름
         </h1>
-        <p className="mt-4 break-keep text-sm leading-7 text-white/60 sm:text-[15px]">
+        <p className="mt-4 break-keep text-[15px] leading-7 text-white/60 sm:text-[15px]">
           재물운은 &ldquo;올해 대박&rdquo;처럼 한 줄로 단정하기 어렵습니다. 사주에서는 내가 돈을
           대하는 결, 돈을 버는 방식, 직장과 책임의 자리, 한 해의 기운이 어떻게 겹치는지를 나누어
           살펴봅니다. 아래 가이드로 2027 정미년의 돈과 일 흐름을 참고해 보세요.
@@ -155,8 +155,8 @@ export default function WealthCareerPage() {
           <div className="mt-5 space-y-2.5">
             {TEN_GODS.map((item) => (
               <div key={item.name} className="rounded-2xl border border-white/[0.07] bg-[#08101b]/60 p-4">
-                <p className="text-sm font-semibold text-[#f0d18a]">{item.name}</p>
-                <p className="mt-1.5 break-keep text-xs leading-6 text-white/55">{item.desc}</p>
+                <p className="text-[15px] font-semibold text-[#f0d18a]">{item.name}</p>
+                <p className="mt-1.5 break-keep text-[15px] leading-6 text-white/55">{item.desc}</p>
               </div>
             ))}
           </div>
@@ -171,16 +171,16 @@ export default function WealthCareerPage() {
           </SectionTitle>
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
             <div className="rounded-2xl border border-[#d8b46a]/15 bg-[#08101b]/60 p-4">
-              <p className="text-sm font-semibold text-[#f0d18a]">정화(丁火) — 드러내는 역량</p>
-              <p className="mt-2 break-keep text-xs leading-6 text-white/55">
+              <p className="text-[15px] font-semibold text-[#f0d18a]">정화(丁火) — 드러내는 역량</p>
+              <p className="mt-2 break-keep text-[15px] leading-6 text-white/55">
                 실력을 보여 주는 자리가 생기기 쉬운 해로 참고됩니다. 포트폴리오·발표·기록처럼 내
                 강점을 눈에 보이게 정리해 두면 좋습니다. 여러 곳에 흩어지기보다 한 분야에 집중해
                 불빛을 모으는 방식이 잘 맞습니다.
               </p>
             </div>
             <div className="rounded-2xl border border-[#d8b46a]/15 bg-[#08101b]/60 p-4">
-              <p className="text-sm font-semibold text-[#f0d18a]">미토(未土) — 저장하고 마무리</p>
-              <p className="mt-2 break-keep text-xs leading-6 text-white/55">
+              <p className="text-[15px] font-semibold text-[#f0d18a]">미토(未土) — 저장하고 마무리</p>
+              <p className="mt-2 break-keep text-[15px] leading-6 text-white/55">
                 벌어들인 것을 지키고 정리하는 흐름으로 해석됩니다. 수입·지출을 정산하고, 진행 중인
                 계약이나 일을 끝까지 마무리하는 데 초점을 두어 보세요. 화생토의 흐름으로 열정이
                 결실로 이어지기 좋은 해로 참고합니다.
@@ -188,7 +188,7 @@ export default function WealthCareerPage() {
             </div>
           </div>
           <div className="mt-4 rounded-2xl border border-white/[0.07] bg-[#08101b]/60 p-4">
-            <p className="text-xs font-semibold tracking-[0.14em] text-[#d8b46a]">2027년 재물 체크리스트</p>
+            <p className="text-[15px] font-semibold tracking-[0.14em] text-[#d8b46a]">2027년 재물 체크리스트</p>
             <ul className="mt-3 space-y-2">
               {[
                 "고정 지출과 구독 서비스를 점검하고, 통장을 용도별로 정리하기",
@@ -197,7 +197,7 @@ export default function WealthCareerPage() {
                 "투자·대출·큰 지출은 충분히 비교하고 감정적 결정을 피하기",
                 "세금·사업 정산 자료를 월별로 기록해 두기",
               ].map((item) => (
-                <li key={item} className="flex gap-2 break-keep text-xs leading-6 text-white/55">
+                <li key={item} className="flex gap-2 break-keep text-[15px] leading-6 text-white/55">
                   <span className="text-[#e7c982]">□</span>
                   <span>{item}</span>
                 </li>
@@ -215,12 +215,12 @@ export default function WealthCareerPage() {
           <div className="mt-5 space-y-2.5">
             {ELEMENT_WORK.map((row) => (
               <div key={row.name} className="rounded-2xl border border-white/[0.07] bg-[#08101b]/60 p-4">
-                <p className="text-sm font-semibold text-[#e7c982]">{row.name}</p>
-                <p className="mt-2 break-keep text-xs leading-6 text-white/55">
+                <p className="text-[15px] font-semibold text-[#e7c982]">{row.name}</p>
+                <p className="mt-2 break-keep text-[15px] leading-6 text-white/55">
                   <span className="font-semibold text-white/75">일의 강점 · </span>
                   {row.strong}
                 </p>
-                <p className="mt-1.5 break-keep text-xs leading-6 text-white/55">
+                <p className="mt-1.5 break-keep text-[15px] leading-6 text-white/55">
                   <span className="font-semibold text-white/75">돈 관리 포인트 · </span>
                   {row.money}
                 </p>
@@ -239,24 +239,24 @@ export default function WealthCareerPage() {
           <div className="mt-5 space-y-2.5">
             {CAREER_CHECKS.map(([title, desc], index) => (
               <div key={title} className="flex gap-3 rounded-2xl border border-white/[0.07] bg-[#08101b]/60 p-4">
-                <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#d8b46a]/40 text-[11px] font-semibold text-[#e7c982]">
+                <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#d8b46a]/40 text-[13px] font-semibold text-[#e7c982]">
                   {index + 1}
                 </span>
                 <div>
-                  <p className="text-sm font-semibold text-white">{title}</p>
-                  <p className="mt-1 break-keep text-xs leading-6 text-white/55">{desc}</p>
+                  <p className="text-[15px] font-semibold text-white">{title}</p>
+                  <p className="mt-1 break-keep text-[15px] leading-6 text-white/55">{desc}</p>
                 </div>
               </div>
             ))}
           </div>
           <div className="mt-4 rounded-2xl border border-[#d8b46a]/20 bg-[#d8b46a]/[0.05] p-4">
-            <p className="break-keep text-xs leading-6 text-white/60">
+            <p className="break-keep text-[15px] leading-6 text-white/60">
               이직 시기는 사주만으로 단정할 수 없습니다. 사주는 준비의 방향과 주의할 시기를 참고하는
               자료로 보고, 채용 일정·비상금·가족과의 합의 같은 현실 조건을 함께 확인해 결정하는 것이
               안전합니다.
             </p>
           </div>
-          <div className="mt-3 text-xs text-white/45">
+          <div className="mt-3 text-[15px] text-white/70">
             <Link
               href="/2027-saju"
               className="text-[#e7c982] underline decoration-[#d8b46a]/40 underline-offset-2 hover:text-white"
@@ -277,7 +277,7 @@ export default function WealthCareerPage() {
             {(moneyJob?.highlights ?? []).map((highlight) => (
               <li
                 key={highlight}
-                className="rounded-2xl border border-[#d8b46a]/15 bg-[#08101b]/60 px-4 py-3 text-xs leading-6 text-white/65"
+                className="rounded-2xl border border-[#d8b46a]/15 bg-[#08101b]/60 px-4 py-3 text-[15px] leading-6 text-white/65"
               >
                 <span className="mr-1.5 text-[#e7c982]">✓</span>
                 {highlight}
@@ -286,8 +286,8 @@ export default function WealthCareerPage() {
           </ul>
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#d8b46a]/25 bg-[#d8b46a]/[0.05] px-4 py-3.5">
             <div>
-              <p className="text-sm font-semibold text-white">재물·직업운 분석</p>
-              <p className="mt-0.5 text-[11px] text-white/45">무료 맛보기로 원국과 오행을 먼저 확인할 수 있습니다.</p>
+              <p className="text-[15px] font-semibold text-white">재물·직업운 분석</p>
+              <p className="mt-0.5 text-[13px] text-white/70">무료 맛보기로 원국과 오행을 먼저 확인할 수 있습니다.</p>
             </div>
             <p className="text-lg font-bold text-[#f0d18a]">{formatPrice(moneyJob?.price ?? 9900)}</p>
           </div>
@@ -302,14 +302,14 @@ export default function WealthCareerPage() {
                 href={page.href}
                 className="rounded-2xl border border-white/[0.08] bg-[#08101b]/60 p-4 transition hover:border-[#d8b46a]/40"
               >
-                <p className="text-sm font-semibold text-[#f0d18a]">{page.label} →</p>
-                <p className="mt-1.5 break-keep text-[11px] leading-5 text-white/45">{page.short}</p>
+                <p className="text-[15px] font-semibold text-[#f0d18a]">{page.label} →</p>
+                <p className="mt-1.5 break-keep text-[13px] leading-6 text-white/70">{page.short}</p>
               </Link>
             ))}
           </div>
         </SectionCard>
 
-        <div className="rounded-[22px] border border-white/[0.07] bg-white/[0.02] p-4 text-[11px] leading-6 text-white/40 sm:p-5 sm:text-xs">
+        <div className="rounded-[22px] border border-white/[0.07] bg-white/[0.02] p-4 text-[13px] leading-6 text-white/65 sm:p-5 sm:text-[15px]">
           재물운·직업운 해설은 전통적인 사주 명리 해석을 참고한 정보이며, 수익이나 취업·이직 결과를
           보장하지 않습니다. 중요한 재무·진로 결정은 전문가의 조언과 현실의 조건을 함께 살펴 주세요.
         </div>

@@ -9,6 +9,10 @@ export type ValidateSajuReportInput = {
   pdf?: Uint8Array | Buffer | null;
   productId: string;
   partnerRequired?: boolean;
+  /** 고객이 태어난 시간을 몰라 시주를 제외한 3기둥 리포트인지 */
+  timeUnknown?: boolean;
+  /** 궁합 상대방이 태어난 시간을 몰라 시주를 제외했는지 */
+  partnerTimeUnknown?: boolean;
 };
 
 export type ParsedHeading = {
@@ -86,7 +90,11 @@ export function countPdfPages(pdf: Uint8Array | Buffer) {
   return { pageObjects, declared };
 }
 
-function validateText(text: string, productId: string) {
+function validateText(
+  text: string,
+  productId: string,
+  options: { timeUnknown?: boolean } = {}
+) {
   const issues: string[] = [];
   const spec = getReportSpec(productId);
   const sections = getFullSectionList(productId);
@@ -180,11 +188,22 @@ function validateText(text: string, productId: string) {
   }
 
   // 5) 원국 기점 데이터가 본문에 실제로 들어갔는지
+  const timeUnknown = options.timeUnknown === true;
   const requiredTerms: Array<{ label: string; test: () => boolean }> = [
     { label: "연주", test: () => trimmed.includes("연주") },
     { label: "월주", test: () => trimmed.includes("월주") },
     { label: "일주", test: () => trimmed.includes("일주") },
-    { label: "시주", test: () => trimmed.includes("시주") },
+    // 태어난 시간을 모르는 리포트는 시주 대신 3기둥(6글자) 기준임을 밝히면 통과합니다.
+    {
+      label: timeUnknown ? "시주 제외(3기둥) 안내" : "시주",
+      test: () =>
+        trimmed.includes("시주") ||
+        (timeUnknown &&
+          (trimmed.includes("3기둥") ||
+            trimmed.includes("세 기둥") ||
+            trimmed.includes("6글자") ||
+            trimmed.includes("여섯 글자"))),
+    },
     { label: "오행", test: () => trimmed.includes("오행") },
     { label: "보완 기운", test: () => trimmed.includes("보완") },
   ];
@@ -269,7 +288,9 @@ export function validateSajuReport(
 ): ReportValidation {
   const issues: string[] = [];
 
-  const textResult = validateText(input.text, input.productId);
+  const textResult = validateText(input.text, input.productId, {
+    timeUnknown: input.timeUnknown === true,
+  });
   issues.push(...textResult.issues);
 
   if (

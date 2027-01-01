@@ -6,11 +6,13 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test:lunar": "node scripts/verify-lunar.mjs"
   },
   "dependencies": {
     "@tosspayments/tosspayments-sdk": "^2.8.1",
     "@vercel/blob": "^2.9.0",
+    "korean-lunar-calendar": "^0.4.0",
     "lunar-javascript": "^1.7.7",
     "next": "16.3.5",
     "nodemailer": "^10.6.8",

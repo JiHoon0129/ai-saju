@@ -11,7 +11,7 @@ import {
 import { getOrder, updateOrder } from "@/lib/orders";
 import { buildSajuPdf } from "@/lib/pdf";
 import { validateSajuReport } from "@/lib/report-validation";
-import { calculateSaju } from "@/lib/saju-calc";
+import { calculateSaju, isUnknownTime } from "@/lib/saju-calc";
 import { getSiteConfig } from "@/lib/site-config";
 
 export const runtime = "nodejs";
@@ -165,6 +165,10 @@ export async function POST(request: Request, context: RouteContext) {
       pdf,
       productId: order.productId,
       partnerRequired: order.productId === "compatibility",
+      timeUnknown: isUnknownTime(order.birthTime),
+      partnerTimeUnknown: order.partner
+        ? isUnknownTime(order.partner.birthTime)
+        : false,
     });
 
     const charCount = result.replace(/\s/g, "").length;

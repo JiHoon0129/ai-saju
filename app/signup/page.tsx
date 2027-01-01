@@ -16,7 +16,7 @@ export default function SignupPage() {
       <LandingHeader />
       <main className="mx-auto w-full max-w-lg flex-1 px-5 py-10 sm:px-8 sm:py-14">
         <SignupClient />
-        <p className="mt-6 text-center text-xs text-white/40">
+        <p className="mt-6 text-center text-[15px] text-white/65">
           이미 회원이신가요?{" "}
           <Link href="/login" className="text-[#e7c982] underline underline-offset-2">
             로그인

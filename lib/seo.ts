@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { OG_IMAGE } from "./site-links";
 
 export const SITE_URL = "https://ai-saju-lovat.vercel.app";
 
@@ -62,11 +63,13 @@ export function landingMetadata({
       siteName: "다온 사주",
       title: fullTitle,
       description,
+      images: [OG_IMAGE],
     },
     twitter: {
       card: "summary_large_image",
       title: fullTitle,
       description,
+      images: [OG_IMAGE.url],
     },
   };
 }

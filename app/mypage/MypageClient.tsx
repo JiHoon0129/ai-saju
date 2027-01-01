@@ -232,7 +232,7 @@ export default function MypageClient() {
   if (state === "guest") {
     return (
       <div className="rounded-[26px] border border-[#d8b46a]/30 bg-white/[0.04] px-5 py-10 text-center sm:px-8 sm:py-14">
-        <p className="text-sm font-semibold tracking-[0.22em] text-[#d8b46a]">마이페이지</p>
+        <p className="text-[15px] font-semibold tracking-[0.22em] text-[#d8b46a]">마이페이지</p>
         <h1 className="mt-4 text-3xl font-bold text-white">로그인이 필요합니다</h1>
         <p className="mx-auto mt-4 max-w-lg break-keep text-lg leading-8 text-white/75">
           주문 내역·PDF 다시 받기·문의 답변은 로그인 후 확인할 수 있습니다.
@@ -285,7 +285,7 @@ export default function MypageClient() {
   return (
     <div className="space-y-10">
       <header className="rounded-[26px] border border-[#d8b46a]/30 bg-white/[0.04] p-5 sm:p-7">
-        <p className="text-sm font-semibold tracking-[0.2em] text-[#d8b46a]">마이페이지</p>
+        <p className="text-[15px] font-semibold tracking-[0.2em] text-[#d8b46a]">마이페이지</p>
         <h1 className="mt-2 text-3xl font-bold leading-tight text-white sm:text-4xl">
           {member?.name}님, 안녕하세요
         </h1>
@@ -346,7 +346,7 @@ export default function MypageClient() {
                 >
                   <div className="flex flex-wrap items-center gap-2">
                     <span
-                      className={`rounded-full px-3 py-1 text-sm font-bold ${
+                      className={`rounded-full px-3 py-1 text-[15px] font-bold ${
                         order.status === "delivered"
                           ? "bg-emerald-400/20 text-emerald-100"
                           : order.status === "deposit_confirmed"
@@ -356,7 +356,7 @@ export default function MypageClient() {
                     >
                       {order.statusLabel}
                     </span>
-                    <span className="font-mono text-sm text-white/60">{order.orderNumber}</span>
+                    <span className="font-mono text-[15px] text-white/60">{order.orderNumber}</span>
                   </div>
 
                   <h3 className="mt-3 text-xl font-bold text-white">{order.productName}</h3>
@@ -443,11 +443,11 @@ export default function MypageClient() {
                 className="rounded-[24px] border border-white/12 bg-white/[0.045] p-5 sm:p-6"
               >
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-full border border-[#d8b46a]/50 px-3 py-1 text-sm font-semibold text-[#f0d18a]">
+                  <span className="rounded-full border border-[#d8b46a]/50 px-3 py-1 text-[15px] font-semibold text-[#f0d18a]">
                     {inquiry.typeLabel}
                   </span>
                   <span
-                    className={`rounded-full px-3 py-1 text-sm font-bold ${
+                    className={`rounded-full px-3 py-1 text-[15px] font-bold ${
                       inquiry.status === "answered"
                         ? "bg-emerald-400/20 text-emerald-100"
                         : "bg-white/10 text-white/80"
@@ -457,7 +457,7 @@ export default function MypageClient() {
                   </span>
                 </div>
                 <h3 className="mt-3 text-xl font-bold text-white">{inquiry.title}</h3>
-                <p className="mt-1 text-sm text-white/55">
+                <p className="mt-1 text-[15px] text-white/55">
                   문의번호 {inquiry.id} · {formatKst(inquiry.createdAt)}
                 </p>
                 <p className="mt-3 whitespace-pre-wrap break-words text-base leading-8 text-white/80">
@@ -504,7 +504,7 @@ export default function MypageClient() {
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
                 autoComplete="current-password"
-                className="min-h-[54px] w-full rounded-2xl border border-white/15 bg-white/[0.07] px-4 py-3 text-lg text-white outline-none placeholder:text-white/35 focus:border-[#d8b46a]"
+                className="min-h-[54px] w-full rounded-2xl border border-white/15 bg-white/[0.07] px-4 py-3 text-lg text-white outline-none placeholder:text-white/60 focus:border-[#d8b46a]"
               />
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
@@ -518,7 +518,7 @@ export default function MypageClient() {
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   autoComplete="new-password"
-                  className="min-h-[54px] w-full rounded-2xl border border-white/15 bg-white/[0.07] px-4 py-3 text-lg text-white outline-none placeholder:text-white/35 focus:border-[#d8b46a]"
+                  className="min-h-[54px] w-full rounded-2xl border border-white/15 bg-white/[0.07] px-4 py-3 text-lg text-white outline-none placeholder:text-white/60 focus:border-[#d8b46a]"
                 />
               </div>
               <div>
@@ -531,7 +531,7 @@ export default function MypageClient() {
                   value={newPasswordConfirm}
                   onChange={(e) => setNewPasswordConfirm(e.target.value)}
                   autoComplete="new-password"
-                  className="min-h-[54px] w-full rounded-2xl border border-white/15 bg-white/[0.07] px-4 py-3 text-lg text-white outline-none placeholder:text-white/35 focus:border-[#d8b46a]"
+                  className="min-h-[54px] w-full rounded-2xl border border-white/15 bg-white/[0.07] px-4 py-3 text-lg text-white outline-none placeholder:text-white/60 focus:border-[#d8b46a]"
                 />
               </div>
             </div>
@@ -607,7 +607,7 @@ export default function MypageClient() {
                   value={withdrawConfirm}
                   onChange={(e) => setWithdrawConfirm(e.target.value)}
                   placeholder="탈퇴"
-                  className="min-h-[54px] w-full rounded-2xl border border-white/15 bg-white/[0.07] px-4 py-3 text-lg text-white outline-none placeholder:text-white/35 focus:border-[#d8b46a]"
+                  className="min-h-[54px] w-full rounded-2xl border border-white/15 bg-white/[0.07] px-4 py-3 text-lg text-white outline-none placeholder:text-white/60 focus:border-[#d8b46a]"
                 />
               </div>
 

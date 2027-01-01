@@ -4,6 +4,11 @@ import SupportClient from "./SupportClient";
 import { LandingHeader, LandingFooter } from "@/components/SeoLanding";
 import RecentOrders from "@/components/RecentOrders";
 import { listInquiries, toPublicInquiryListItem } from "@/lib/inquiries";
+import {
+  KAKAO_CHANNEL_LABEL,
+  KAKAO_CHANNEL_URL,
+  OG_IMAGE,
+} from "@/lib/site-links";
 
 export const dynamic = "force-dynamic";
 
@@ -20,6 +25,14 @@ export const metadata: Metadata = {
     title: "고객 문의 | 다온 사주",
     description:
       "결제·입금, PDF 수령, 서비스 이용, 환불·취소 문의를 남기고 답변을 확인하세요.",
+    images: [OG_IMAGE],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "고객 문의 | 다온 사주",
+    description:
+      "결제·입금, PDF 수령, 서비스 이용, 환불·취소 문의를 남기고 답변을 확인하세요.",
+    images: [OG_IMAGE.url],
   },
 };
 
@@ -38,14 +51,33 @@ export default async function SupportPage() {
       <LandingHeader />
 
       <main className="mx-auto w-full max-w-3xl flex-1 px-5 py-8 sm:px-8 sm:py-12">
+        <a
+          href={KAKAO_CHANNEL_URL}
+          target="_blank"
+          rel="noreferrer"
+          className="mb-6 flex min-h-[64px] flex-col gap-1 rounded-[22px] border border-[#d8b46a]/45 bg-[#d8b46a]/10 px-5 py-4 transition hover:bg-[#d8b46a]/20 sm:flex-row sm:items-center sm:justify-between"
+        >
+          <span>
+            <span className="block text-base font-bold text-[#ead29a]">
+              💬 {KAKAO_CHANNEL_LABEL}로 문의하기
+            </span>
+            <span className="mt-1 block text-sm leading-6 text-white/80">
+              카카오톡에서 채널을 추가하면 새 소식과 답변을 빠르게 받을 수 있습니다.
+            </span>
+          </span>
+          <span className="mt-2 shrink-0 rounded-full bg-gradient-to-r from-[#c79b43] via-[#f0d18a] to-[#c79b43] px-5 py-2.5 text-center text-sm font-bold text-[#171107] sm:mt-0">
+            카카오톡 채널 열기 →
+          </span>
+        </a>
+
         <SupportClient initialInquiries={initialInquiries} />
 
         <div className="mt-10">
           <RecentOrders compact />
         </div>
 
-        <div className="mt-8 rounded-[22px] border border-white/[0.06] bg-white/[0.02] p-5 text-[11px] leading-6 text-white/40">
-          <p className="text-xs font-semibold text-[#d8b46a]">도움이 필요하신가요?</p>
+        <div className="mt-8 rounded-[22px] border border-white/[0.06] bg-white/[0.02] p-5 text-[13px] leading-6 text-white/65">
+          <p className="text-[15px] font-semibold text-[#d8b46a]">도움이 필요하신가요?</p>
           <p className="mt-2">
             · 주문 진행 상황과 PDF 다시 받기는{" "}
             <Link href="/orders" className="text-[#e7c982] underline underline-offset-2">

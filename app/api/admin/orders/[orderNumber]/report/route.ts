@@ -10,6 +10,7 @@ import {
   calculateDaYun,
   calculateSaju,
   getUpcomingYearLuck,
+  isUnknownTime,
 } from "@/lib/saju-calc";
 import { findProduct, getSiteConfig } from "@/lib/site-config";
 import type { Order } from "@/lib/order-types";
@@ -178,6 +179,10 @@ export async function POST(request: Request, context: RouteContext) {
       pdf,
       productId: order.productId,
       partnerRequired: order.productId === "compatibility",
+      timeUnknown: isUnknownTime(order.birthTime),
+      partnerTimeUnknown: order.partner
+        ? isUnknownTime(order.partner.birthTime)
+        : false,
     });
 
     const now = new Date().toISOString();

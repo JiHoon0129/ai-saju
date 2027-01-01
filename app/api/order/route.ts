@@ -5,6 +5,7 @@ import { createOrder, createOrderNumber, updateOrder } from "@/lib/orders";
 import { sendOrderReceiptEmail } from "@/lib/order-email";
 import { findProduct, getSiteConfig } from "@/lib/site-config";
 import { bannedResponse, resolveMemberFromRequest } from "@/lib/member-guard";
+import { isUnknownTime, resolveBirthDate } from "@/lib/saju-calc";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -16,25 +17,20 @@ type PersonPayload = {
   gender?: unknown;
   contact?: unknown;
   email?: unknown;
+  calendarType?: unknown;
+  isLeapMonth?: unknown;
+  timeUnknown?: unknown;
+};
+
+type NormalizedPerson = {
+  name: string;
+  birthDate: string;
+  birthTime: string;
+  gender: string;
 };
 
 function text(value: unknown) {
   return typeof value === "string" ? value.trim() : "";
-}
-
-function isValidDate(value: string) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-
-  const [year, month, day] = value.split("-").map(Number);
-  const date = new Date(Date.UTC(year, month - 1, day));
-
-  return (
-    date.getUTCFullYear() === year &&
-    date.getUTCMonth() === month - 1 &&
-    date.getUTCDate() === day &&
-    year >= 1900 &&
-    year <= 2100
-  );
 }
 
 function isValidTime(value: string) {
@@ -56,26 +52,61 @@ function isValidEmail(value: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value);
 }
 
-function validatePerson(person: PersonPayload | null | undefined, label: string) {
-  if (!person) return `${label} 정보를 입력해주세요.`;
+/**
+ * 주문자/상대방 정보를 검증하고 저장용 형태로 정리합니다.
+ * - 음력(윤달 포함) 생년월일은 양력 날짜로 변환해 저장합니다. (리포트 계산은 양력 기준)
+ * - "태어난 시간 모름"은 birthTime을 "모름"으로 저장하고, 시주 없이 리포트를 만듭니다.
+ */
+function normalizePerson(
+  person: PersonPayload | null | undefined,
+  label: string
+): { error: string; value?: NormalizedPerson } {
+  if (!person) return { error: `${label} 정보를 입력해주세요.` };
 
-  if (!text(person.name)) return `${label} 이름을 입력해주세요.`;
-  if (text(person.name).length > 30) return `${label} 이름이 너무 깁니다.`;
-
-  if (!isValidDate(text(person.birthDate))) {
-    return `${label} 생년월일을 정확히 입력해주세요.`;
-  }
-
-  if (!isValidTime(text(person.birthTime))) {
-    return `${label} 태어난 시간을 선택해주세요.`;
-  }
+  const name = text(person.name);
+  if (!name) return { error: `${label} 이름을 입력해주세요.` };
+  if (name.length > 30) return { error: `${label} 이름이 너무 깁니다.` };
 
   const gender = text(person.gender);
   if (gender !== "남성" && gender !== "여성") {
-    return `${label} 성별을 선택해주세요.`;
+    return { error: `${label} 성별을 선택해주세요.` };
   }
 
-  return "";
+  const calendarType = text(person.calendarType) === "lunar" ? "lunar" : "solar";
+  const isLeapMonth = calendarType === "lunar" && person.isLeapMonth === true;
+  const rawBirthTime = text(person.birthTime);
+  // 빈 시간은 timeUnknown을 명시한 경우에만 허용합니다. (기존처럼 시간 누락은 오류)
+  const timeUnknown =
+    person.timeUnknown === true ||
+    (rawBirthTime !== "" && isUnknownTime(rawBirthTime));
+
+  const resolved = resolveBirthDate(text(person.birthDate), {
+    calendarType,
+    isLeapMonth,
+  });
+
+  if (!resolved) {
+    return {
+      error:
+        calendarType === "lunar"
+          ? `${label} 음력 생년월일 또는 윤달 선택을 확인해주세요.`
+          : `${label} 생년월일을 정확히 입력해주세요.`,
+    };
+  }
+
+  if (!timeUnknown && !isValidTime(rawBirthTime)) {
+    return { error: `${label} 태어난 시간을 선택해주세요.` };
+  }
+
+  return {
+    error: "",
+    value: {
+      name,
+      birthDate: resolved.solarDate,
+      birthTime: timeUnknown ? "모름" : rawBirthTime,
+      gender,
+    },
+  };
 }
 
 async function notifyOrder(order: Record<string, unknown>) {
@@ -157,11 +188,15 @@ export async function POST(request: Request) {
     }
 
     const customer = (body?.customer ?? null) as PersonPayload | null;
-    const customerError = validatePerson(customer, "주문자");
+    const customerResult = normalizePerson(customer, "주문자");
 
-    if (customerError) {
-      return NextResponse.json({ error: customerError }, { status: 400 });
+    if (!customerResult.value) {
+      return NextResponse.json(
+        { error: customerResult.error },
+        { status: 400 }
+      );
     }
+    const normalizedCustomer = customerResult.value;
 
     const contact = text(customer?.contact);
     if (!isValidContact(contact)) {
@@ -194,14 +229,18 @@ export async function POST(request: Request) {
       );
     }
 
-    let partner: PersonPayload | null = null;
+    let partner: NormalizedPerson | null = null;
     if (product.needsPartner) {
-      partner = (body?.partner ?? null) as PersonPayload | null;
-      const partnerError = validatePerson(partner, "상대방");
+      const partnerPayload = (body?.partner ?? null) as PersonPayload | null;
+      const partnerResult = normalizePerson(partnerPayload, "상대방");
 
-      if (partnerError) {
-        return NextResponse.json({ error: partnerError }, { status: 400 });
+      if (!partnerResult.value) {
+        return NextResponse.json(
+          { error: partnerResult.error },
+          { status: 400 }
+        );
       }
+      partner = partnerResult.value;
     }
 
     const orderNumber = createOrderNumber();
@@ -211,19 +250,19 @@ export async function POST(request: Request) {
       productId: product.id,
       productName: product.name,
       amount: product.price,
-      customerName: text(customer?.name),
-      birthDate: text(customer?.birthDate),
-      birthTime: text(customer?.birthTime),
-      gender: text(customer?.gender),
+      customerName: normalizedCustomer.name,
+      birthDate: normalizedCustomer.birthDate,
+      birthTime: normalizedCustomer.birthTime,
+      gender: normalizedCustomer.gender,
       contact,
       email,
       depositorName,
       partner: partner
         ? {
-            name: text(partner.name),
-            birthDate: text(partner.birthDate),
-            birthTime: text(partner.birthTime),
-            gender: text(partner.gender),
+            name: partner.name,
+            birthDate: partner.birthDate,
+            birthTime: partner.birthTime,
+            gender: partner.gender,
           }
         : null,
       note: text(body?.note).slice(0, 500),

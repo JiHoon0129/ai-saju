@@ -251,6 +251,10 @@ function buildPillarTableItems(
 ): PageItem[] {
   const pillars = [fourPillars.year, fourPillars.month, fourPillars.day, fourPillars.time];
   const raw = pillars.map((value) => String(value ?? "").trim());
+  // 태어난 시간을 몰라 시주가 비어 있으면 간지 칸에 "미상"으로 표시합니다.
+  const displayRaw = raw.map((value, index) =>
+    !value && index === 3 ? "미상" : value || "-"
+  );
 
   const stemCells = raw.map((value) => {
     const stem = [...value][0] ?? "";
@@ -270,7 +274,7 @@ function buildPillarTableItems(
       kind: "table",
       headers: ["구분", "연주", "월주", "일주", "시주"],
       rows: [
-        ["간지", raw[0] || "-", raw[1] || "-", raw[2] || "-", raw[3] || "-"],
+        ["간지", ...displayRaw],
         ["천간", ...stemCells],
         ["지지", ...branchCells],
       ],

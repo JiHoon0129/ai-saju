@@ -65,9 +65,9 @@ export default function SignupClient() {
   return (
     <div>
       <header className="text-center">
-        <p className="text-[11px] font-semibold tracking-[0.22em] text-[#d8b46a]">JOIN</p>
+        <p className="text-[13px] font-semibold tracking-[0.22em] text-[#d8b46a]">JOIN</p>
         <h1 className="mt-3 text-3xl font-semibold tracking-tight text-white">회원가입</h1>
-        <p className="mt-3 text-sm leading-6 text-white/50">
+        <p className="mt-3 text-[15px] leading-6 text-white/75">
           무료 사주 맛보기는 로그인 없이 이용할 수 있고, 유료 리포트 주문·주문 내역·문의 내역은
           회원 로그인 후 확인할 수 있습니다.
         </p>
@@ -79,7 +79,7 @@ export default function SignupClient() {
       >
         <div className="space-y-4">
           <div>
-            <label htmlFor="signup-email" className="mb-2 block text-sm font-semibold text-[#ead29a]">
+            <label htmlFor="signup-email" className="mb-2 block text-[15px] font-semibold text-[#ead29a]">
               이메일 <span className="text-[#d8b46a]">*</span>
             </label>
             <input
@@ -90,13 +90,13 @@ export default function SignupClient() {
               autoComplete="email"
               maxLength={120}
               placeholder="example@email.com"
-              className="min-h-[50px] w-full rounded-2xl border border-white/10 bg-white/[0.055] px-4 py-3 text-base text-white outline-none placeholder:text-white/25 focus:border-[#d8b46a]/80"
+              className="min-h-[50px] w-full rounded-2xl border border-white/10 bg-white/[0.055] px-4 py-3 text-base text-white outline-none placeholder:text-white/50 focus:border-[#d8b46a]/80"
             />
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label htmlFor="signup-password" className="mb-2 block text-sm font-semibold text-[#ead29a]">
+              <label htmlFor="signup-password" className="mb-2 block text-[15px] font-semibold text-[#ead29a]">
                 비밀번호 <span className="text-[#d8b46a]">*</span>
               </label>
               <input
@@ -107,11 +107,11 @@ export default function SignupClient() {
                 autoComplete="new-password"
                 maxLength={100}
                 placeholder="8자 이상"
-                className="min-h-[50px] w-full rounded-2xl border border-white/10 bg-white/[0.055] px-4 py-3 text-base text-white outline-none placeholder:text-white/25 focus:border-[#d8b46a]/80"
+                className="min-h-[50px] w-full rounded-2xl border border-white/10 bg-white/[0.055] px-4 py-3 text-base text-white outline-none placeholder:text-white/50 focus:border-[#d8b46a]/80"
               />
             </div>
             <div>
-              <label htmlFor="signup-password2" className="mb-2 block text-sm font-semibold text-[#ead29a]">
+              <label htmlFor="signup-password2" className="mb-2 block text-[15px] font-semibold text-[#ead29a]">
                 비밀번호 확인 <span className="text-[#d8b46a]">*</span>
               </label>
               <input
@@ -122,14 +122,14 @@ export default function SignupClient() {
                 autoComplete="new-password"
                 maxLength={100}
                 placeholder="다시 입력"
-                className="min-h-[50px] w-full rounded-2xl border border-white/10 bg-white/[0.055] px-4 py-3 text-base text-white outline-none placeholder:text-white/25 focus:border-[#d8b46a]/80"
+                className="min-h-[50px] w-full rounded-2xl border border-white/10 bg-white/[0.055] px-4 py-3 text-base text-white outline-none placeholder:text-white/50 focus:border-[#d8b46a]/80"
               />
             </div>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label htmlFor="signup-name" className="mb-2 block text-sm font-semibold text-[#ead29a]">
+              <label htmlFor="signup-name" className="mb-2 block text-[15px] font-semibold text-[#ead29a]">
                 이름 <span className="text-[#d8b46a]">*</span>
               </label>
               <input
@@ -140,12 +140,12 @@ export default function SignupClient() {
                 autoComplete="name"
                 maxLength={30}
                 placeholder="이름"
-                className="min-h-[50px] w-full rounded-2xl border border-white/10 bg-white/[0.055] px-4 py-3 text-base text-white outline-none placeholder:text-white/25 focus:border-[#d8b46a]/80"
+                className="min-h-[50px] w-full rounded-2xl border border-white/10 bg-white/[0.055] px-4 py-3 text-base text-white outline-none placeholder:text-white/50 focus:border-[#d8b46a]/80"
               />
             </div>
             <div>
-              <label htmlFor="signup-contact" className="mb-2 block text-sm font-semibold text-[#ead29a]">
-                연락처 <span className="text-white/35">(선택)</span>
+              <label htmlFor="signup-contact" className="mb-2 block text-[15px] font-semibold text-[#ead29a]">
+                연락처 <span className="text-white/60">(선택)</span>
               </label>
               <input
                 id="signup-contact"
@@ -155,7 +155,7 @@ export default function SignupClient() {
                 autoComplete="tel"
                 maxLength={30}
                 placeholder="휴대폰 번호"
-                className="min-h-[50px] w-full rounded-2xl border border-white/10 bg-white/[0.055] px-4 py-3 text-base text-white outline-none placeholder:text-white/25 focus:border-[#d8b46a]/80"
+                className="min-h-[50px] w-full rounded-2xl border border-white/10 bg-white/[0.055] px-4 py-3 text-base text-white outline-none placeholder:text-white/50 focus:border-[#d8b46a]/80"
               />
             </div>
           </div>
@@ -173,7 +173,7 @@ export default function SignupClient() {
             />
           </div>
 
-          <div className="space-y-2.5 rounded-2xl border border-white/[0.08] bg-[#050a12]/50 p-4 text-sm">
+          <div className="space-y-2.5 rounded-2xl border border-white/[0.08] bg-[#050a12]/50 p-4 text-[15px]">
             <label className="flex items-start gap-2.5 text-white/75">
               <input
                 type="checkbox"
@@ -223,7 +223,7 @@ export default function SignupClient() {
                 className="mt-1"
               />
               <span>
-                <span className="font-semibold text-white/50">[선택]</span> 이벤트·새 서비스 등 마케팅
+                <span className="font-semibold text-white/75">[선택]</span> 이벤트·새 서비스 등 마케팅
                 정보 수신에 동의합니다. (동의하지 않아도 가입할 수 있습니다.)
               </span>
             </label>
@@ -231,7 +231,7 @@ export default function SignupClient() {
         </div>
 
         {error && (
-          <div className="mt-4 rounded-2xl border border-red-400/30 bg-red-400/10 px-4 py-3 text-sm font-semibold text-red-200">
+          <div className="mt-4 rounded-2xl border border-red-400/30 bg-red-400/10 px-4 py-3 text-[15px] font-semibold text-red-200">
             {error}
           </div>
         )}
@@ -244,7 +244,7 @@ export default function SignupClient() {
           {loading ? "가입 중..." : "회원가입"}
         </button>
 
-        <p className="mt-3 text-center text-[11px] leading-5 text-white/35">
+        <p className="mt-3 text-center text-[13px] leading-6 text-white/60">
           비밀번호는 scrypt·랜덤 salt로 해시해 저장하며 평문으로 보관하지 않습니다.
         </p>
       </form>

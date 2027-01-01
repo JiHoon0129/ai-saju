@@ -1,7 +1,11 @@
 import { after, NextResponse } from "next/server";
 import { getOpenAIClient, getOpenAIModel, isOpenAIConfigured } from "@/lib/openai";
 import { getClientIp, rateLimit, tooManyRequestsResponse } from "@/lib/rate-limit";
-import { calculateSaju } from "@/lib/saju-calc";
+import {
+  calculateSaju,
+  resolveBirthDate,
+  type CalendarType,
+} from "@/lib/saju-calc";
 import { recordFreeUsage } from "@/lib/usage";
 
 export const runtime = "nodejs";
@@ -11,6 +15,10 @@ export const maxDuration = 60;
 // 무료 맛보기 분석: 화면에 보여주는 3개 항목만 짧게 생성해 대기 시간을 줄입니다.
 function buildPrompt(params: {
   birthDate: string;
+  solarDate: string;
+  inputCalendar: CalendarType;
+  isLeapMonth: boolean;
+  timeUnknown: boolean;
   birthTime: string;
   gender: string;
   fourPillars: { year: string; month: string; day: string; time: string };
@@ -22,27 +30,58 @@ function buildPrompt(params: {
     water: number;
   };
 }) {
-  const { birthDate, birthTime, gender, fourPillars, fiveElements } = params;
+  const {
+    birthDate,
+    solarDate,
+    inputCalendar,
+    isLeapMonth,
+    timeUnknown,
+    birthTime,
+    gender,
+    fourPillars,
+    fiveElements,
+  } = params;
+
+  const calendarNote =
+    inputCalendar === "lunar"
+      ? `양력 ${solarDate} (입력: 음력 ${birthDate}${isLeapMonth ? " 윤달" : ""})`
+      : solarDate;
+
+  const pillarLine = timeUnknown
+    ? `년주 ${fourPillars.year} / 월주 ${fourPillars.month} / 일주 ${fourPillars.day} / 시주: 태어난 시간을 몰라 제외`
+    : `년주 ${fourPillars.year} / 월주 ${fourPillars.month} / 일주 ${fourPillars.day} / 시주 ${fourPillars.time}`;
+
+  const elementNote = timeUnknown ? " (시주를 제외한 3기둥 6글자 기준)" : "";
 
   return `당신은 한국 전통 사주를 쉽게 풀어주는 상담가입니다.
 아래 프로그램이 계산한 사주 원국을 그대로 근거로, 무료 맛보기 분석을 작성하세요.
 
 [입력]
-생년월일: ${birthDate}
-태어난 시간: ${birthTime}
+생년월일: ${calendarNote}
+태어난 시간: ${timeUnknown ? "모름 (시주 제외)" : birthTime}
 성별: ${gender}
 
 [사주 원국]
-년주 ${fourPillars.year} / 월주 ${fourPillars.month} / 일주 ${fourPillars.day} / 시주 ${fourPillars.time}
+${pillarLine}
 
 [오행]
-목 ${fiveElements.wood} · 화 ${fiveElements.fire} · 토 ${fiveElements.earth} · 금 ${fiveElements.metal} · 수 ${fiveElements.water}
+목 ${fiveElements.wood} · 화 ${fiveElements.fire} · 토 ${fiveElements.earth} · 금 ${fiveElements.metal} · 수 ${fiveElements.water}${elementNote}
 
 [작성 규칙]
 - 위 간지를 절대 바꾸거나 추측하지 마세요.
 - 미래를 단정하지 말고 전통 해석 관점에서 부드럽게 설명하세요.
 - 각 항목은 3~4문장으로 짧고 밀도 있게 쓰세요. (전체 600자 내외)
-- 인사말이나 마무리 멘트 없이 아래 형식만 출력하세요.
+- 인사말이나 마무리 멘트 없이 아래 형식만 출력하세요.${
+    timeUnknown
+      ? `
+- 태어난 시간을 몰라 시주는 제외했습니다. 시주를 추측하거나 다른 시각을 지어내지 말고, 년주·월주·일주 3기둥과 오행만 근거로 해석하세요. "태어난 시간을 몰라 시주를 제외한 년·월·일주 3기둥 기준"이라는 점을 핵심 성향 첫 문장에 자연스럽게 한 번 밝혀 주세요.`
+      : ""
+  }${
+    inputCalendar === "lunar"
+      ? `
+- 고객이 입력한 음력 생일${isLeapMonth ? " (윤달)" : ""}은 위 양력 날짜(${solarDate})로 변환해 원국을 계산한 것입니다. 변환된 양력 날짜와 원국을 기준으로 해석하세요.`
+      : ""
+  }
 
 1. 핵심 성향
 2. 강점과 매력
@@ -66,18 +105,41 @@ export async function POST(request: Request) {
 
     const birthDate =
       typeof body.birthDate === "string" ? body.birthDate.trim() : "";
-    const birthTime =
+    const rawBirthTime =
       typeof body.birthTime === "string" ? body.birthTime.trim() : "";
     const gender = typeof body.gender === "string" ? body.gender.trim() : "";
+    const calendarType: CalendarType =
+      body.calendarType === "lunar" ? "lunar" : "solar";
+    const isLeapMonth =
+      calendarType === "lunar" && body.isLeapMonth === true;
+    const timeUnknown = body.timeUnknown === true;
+    const birthTime = timeUnknown ? "" : rawBirthTime;
 
-    if (!birthDate || !birthTime || !gender) {
+    if (!birthDate || !gender || (!timeUnknown && !birthTime)) {
       return NextResponse.json(
-        { error: "생년월일, 태어난 시간, 성별을 모두 입력해주세요." },
+        {
+          error: "생년월일, 태어난 시간(모르면 '시간 모름' 선택), 성별을 입력해주세요.",
+        },
         { status: 400 }
       );
     }
 
-    const saju = calculateSaju(birthDate, birthTime, gender);
+    const options = { calendarType, isLeapMonth, timeUnknown };
+    const resolved = resolveBirthDate(birthDate, options);
+
+    if (!resolved) {
+      return NextResponse.json(
+        {
+          error:
+            calendarType === "lunar"
+              ? "음력 생년월일 또는 윤달 선택이 올바르지 않습니다. 해당 연도에 있는 음력 날짜인지 확인해 주세요."
+              : "생년월일 형식이 올바르지 않습니다. (예: 1990-05-12)",
+        },
+        { status: 400 }
+      );
+    }
+
+    const saju = calculateSaju(birthDate, birthTime, gender, options);
 
     if (!saju) {
       return NextResponse.json(
@@ -95,6 +157,10 @@ export async function POST(request: Request) {
 
     const prompt = buildPrompt({
       birthDate,
+      solarDate: resolved.solarDate,
+      inputCalendar: resolved.inputCalendar,
+      isLeapMonth: resolved.isLeapMonth,
+      timeUnknown: saju.timeUnknown,
       birthTime,
       gender,
       fourPillars: saju.fourPillars,
@@ -118,6 +184,10 @@ export async function POST(request: Request) {
             `${JSON.stringify({
               fourPillars: saju.fourPillars,
               fiveElements: saju.fiveElements,
+              timeUnknown: saju.timeUnknown,
+              solarDate: saju.solarDate,
+              inputCalendar: saju.inputCalendar,
+              isLeapMonth: saju.isLeapMonth,
             })}\n`
           )
         );

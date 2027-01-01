@@ -159,11 +159,11 @@ function StepBadge({ state, no }: { state: StepState; no: number }) {
         ? "border-[#d8b46a] bg-[#d8b46a]/15 text-[#f0d18a]"
         : state === "warning"
           ? "border-amber-400/60 bg-amber-400/10 text-amber-300"
-          : "border-white/10 bg-white/[0.03] text-white/35";
+          : "border-white/10 bg-white/[0.03] text-white/60";
 
   return (
     <span
-      className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs font-bold ${style}`}
+      className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-[15px] font-bold ${style}`}
     >
       {state === "done" ? "✓" : no}
     </span>
@@ -194,7 +194,7 @@ function AnalysisBody({ text }: { text: string }) {
         return (
           <p
             key={index}
-            className="whitespace-pre-wrap text-[13px] leading-7 text-white/70 sm:text-sm"
+            className="whitespace-pre-wrap text-[13px] leading-7 text-white/70 sm:text-[15px]"
           >
             {trimmed.replace(/\*\*/g, "")}
           </p>
@@ -435,12 +435,12 @@ export default function OrdersClient({
               href={banner.link}
               target="_blank"
               rel="noreferrer"
-              className="text-[12px] font-semibold leading-5 text-[#f0d18a] underline decoration-[#d8b46a]/40 underline-offset-2"
+              className="text-[13px] font-semibold leading-6 text-[#f0d18a] underline decoration-[#d8b46a]/40 underline-offset-2"
             >
               {banner.text}
             </a>
           ) : (
-            <p className="text-[12px] font-semibold leading-5 text-[#f0d18a]">
+            <p className="text-[13px] font-semibold leading-6 text-[#f0d18a]">
               {banner.text}
             </p>
           )}
@@ -464,13 +464,13 @@ export default function OrdersClient({
               <div className="flex items-center gap-2">
               <Link
                 href="/support"
-                className="rounded-full border border-white/15 bg-white/[0.04] px-4 py-2 text-xs font-semibold text-white/70 transition hover:border-[#d8b46a]/50 hover:text-[#e7c982]"
+                className="rounded-full border border-white/15 bg-white/[0.04] px-4 py-2 text-[15px] font-semibold text-white/70 transition hover:border-[#d8b46a]/50 hover:text-[#e7c982]"
               >
                 고객 문의
               </Link>
               <Link
                 href="/"
-                className="rounded-full border border-white/15 bg-white/[0.04] px-4 py-2 text-xs font-semibold text-white/70 transition hover:border-[#d8b46a]/50 hover:text-[#e7c982]"
+                className="rounded-full border border-white/15 bg-white/[0.04] px-4 py-2 text-[15px] font-semibold text-white/70 transition hover:border-[#d8b46a]/50 hover:text-[#e7c982]"
               >
                 사주 보기
               </Link>
@@ -479,13 +479,13 @@ export default function OrdersClient({
 
       <div className="mx-auto w-full max-w-2xl px-5 pb-20 sm:px-6">
         <div className="mb-7 text-center">
-          <p className="text-xs font-semibold tracking-[0.22em] text-[#d8b46a]">
+          <p className="text-[15px] font-semibold tracking-[0.22em] text-[#d8b46a]">
             MY ORDER
           </p>
           <h1 className="mt-3 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
             내 주문조회 · PDF 다시보기
           </h1>
-          <p className="mx-auto mt-4 max-w-lg text-sm leading-7 text-white/45">
+          <p className="mx-auto mt-4 max-w-lg text-[15px] leading-7 text-white/70">
             로그인 없이 주문번호와 주문 시 입력한 연락처(휴대폰 번호 또는 이메일)만으로
             진행 상황을 확인할 수 있습니다. 제작·검증이 끝난 리포트는 아래에서 바로
             읽거나 PDF로 다시 다운로드할 수 있습니다.
@@ -500,7 +500,7 @@ export default function OrdersClient({
             <div>
               <label
                 htmlFor="lookup-order-number"
-                className="mb-2 block text-sm font-semibold text-[#ead29a]"
+                className="mb-2 block text-[15px] font-semibold text-[#ead29a]"
               >
                 주문번호
               </label>
@@ -512,14 +512,14 @@ export default function OrdersClient({
                 placeholder="예: DSA-20261219-ABC123"
                 autoComplete="off"
                 spellCheck={false}
-                className="w-full min-h-[52px] rounded-2xl border border-white/10 bg-white/[0.055] px-4 py-3.5 text-base tracking-wide text-white outline-none placeholder:text-white/25 focus:border-[#d8b46a]/80 focus:bg-white/[0.08]"
+                className="w-full min-h-[52px] rounded-2xl border border-white/10 bg-white/[0.055] px-4 py-3.5 text-base tracking-wide text-white outline-none placeholder:text-white/50 focus:border-[#d8b46a]/80 focus:bg-white/[0.08]"
               />
             </div>
 
             <div>
               <label
                 htmlFor="lookup-contact"
-                className="mb-2 block text-sm font-semibold text-[#ead29a]"
+                className="mb-2 block text-[15px] font-semibold text-[#ead29a]"
               >
                 연락처 (휴대폰 번호 또는 이메일)
               </label>
@@ -531,9 +531,9 @@ export default function OrdersClient({
                 onChange={(event) => setContact(event.target.value)}
                 placeholder="주문 시 입력한 휴대폰 번호 또는 이메일"
                 autoComplete="off"
-                className="w-full min-h-[52px] rounded-2xl border border-white/10 bg-white/[0.055] px-4 py-3.5 text-base text-white outline-none placeholder:text-white/25 focus:border-[#d8b46a]/80 focus:bg-white/[0.08]"
+                className="w-full min-h-[52px] rounded-2xl border border-white/10 bg-white/[0.055] px-4 py-3.5 text-base text-white outline-none placeholder:text-white/50 focus:border-[#d8b46a]/80 focus:bg-white/[0.08]"
               />
-              <p className="mt-2 text-[11px] leading-5 text-white/35">
+              <p className="mt-2 text-[13px] leading-6 text-white/60">
                 휴대폰 번호는 숫자만 같으면 조회됩니다. (예: 010-1234-5678 / 01012345678)
                 <br />
                 이메일은 주문 시 입력한 주소와 같아야 합니다.
@@ -544,7 +544,7 @@ export default function OrdersClient({
           {error && (
             <p
               role="alert"
-              className="mt-4 rounded-xl border border-red-400/30 bg-red-400/[0.08] px-4 py-3 text-xs leading-5 text-red-200"
+              className="mt-4 rounded-xl border border-red-400/30 bg-red-400/[0.08] px-4 py-3 text-[15px] leading-6 text-red-200"
             >
               {error}
             </p>
@@ -561,10 +561,10 @@ export default function OrdersClient({
 
         {recentOrders.length > 0 && (
           <div className="mt-4 rounded-[22px] border border-white/[0.07] bg-white/[0.025] p-4 sm:p-5">
-            <p className="text-[11px] font-semibold tracking-[0.16em] text-[#d8b46a]">
+            <p className="text-[13px] font-semibold tracking-[0.16em] text-[#d8b46a]">
               이 기기에 저장된 최근 주문번호
             </p>
-            <p className="mt-1 text-[11px] leading-5 text-white/35">
+            <p className="mt-1 text-[13px] leading-6 text-white/60">
               같은 브라우저에서 주문하면 주문번호만 이 기기에 저장됩니다. 연락처는 저장하지 않습니다.
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
@@ -573,13 +573,13 @@ export default function OrdersClient({
                   key={item.orderNumber}
                   type="button"
                   onClick={() => applyRecentOrder(item)}
-                  className="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-left text-[11px] text-white/70 transition hover:border-[#d8b46a]/50 hover:text-[#e7c982]"
+                  className="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-left text-[13px] text-white/70 transition hover:border-[#d8b46a]/50 hover:text-[#e7c982]"
                 >
                   <span className="block font-semibold tracking-wide">
                     {item.orderNumber}
                   </span>
                   {(item.productName || item.createdAt) && (
-                    <span className="mt-0.5 block text-[10px] text-white/35">
+                    <span className="mt-0.5 block text-[13px] text-white/60">
                       {[item.productName, formatDateTime(item.createdAt)]
                         .filter(Boolean)
                         .join(" · ")}
@@ -597,7 +597,7 @@ export default function OrdersClient({
             <div className="rounded-[26px] border border-[#d8b46a]/25 bg-white/[0.035] p-5 sm:p-6">
               <div className="flex flex-wrap items-start justify-between gap-3 border-b border-white/[0.07] pb-4">
                 <div>
-                  <p className="text-[10px] tracking-[0.18em] text-[#d8b46a]">
+                  <p className="text-[13px] tracking-[0.18em] text-[#d8b46a]">
                     주문번호
                   </p>
                   <p className="mt-1 text-lg font-bold tracking-wide text-white">
@@ -606,7 +606,7 @@ export default function OrdersClient({
                 </div>
                 <div className="flex items-center gap-2">
                   <span
-                    className={`rounded-full border px-3 py-1.5 text-[11px] font-semibold ${
+                    className={`rounded-full border px-3 py-1.5 text-[13px] font-semibold ${
                       result.status === "delivered"
                         ? "border-emerald-400/40 bg-emerald-400/10 text-emerald-300"
                         : result.status === "deposit_confirmed"
@@ -619,36 +619,36 @@ export default function OrdersClient({
                   <button
                     type="button"
                     onClick={() => copyOrderNumber(result.orderNumber)}
-                    className="min-h-[36px] rounded-xl border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[11px] font-semibold text-white/60 transition hover:border-[#d8b46a]/40 hover:text-[#e7c982]"
+                    className="min-h-[36px] rounded-xl border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[13px] font-semibold text-white/60 transition hover:border-[#d8b46a]/40 hover:text-[#e7c982]"
                   >
                     {copied ? "✓ 복사됨" : "복사"}
                   </button>
                 </div>
               </div>
 
-              <div className="mt-4 space-y-2.5 text-sm">
+              <div className="mt-4 space-y-2.5 text-[15px]">
                 <div className="flex items-center justify-between gap-3">
-                  <span className="text-xs text-white/40">상품</span>
+                  <span className="text-[15px] text-white/65">상품</span>
                   <span className="font-semibold text-white">
                     {result.productName}
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-3">
-                  <span className="text-xs text-white/40">금액</span>
+                  <span className="text-[15px] text-white/65">금액</span>
                   <span className="font-bold text-[#f0d18a]">
                     {formatPrice(result.amount)}
                   </span>
                 </div>
                 {result.customerNameMasked && (
                   <div className="flex items-center justify-between gap-3">
-                    <span className="text-xs text-white/40">주문자</span>
+                    <span className="text-[15px] text-white/65">주문자</span>
                     <span className="font-semibold text-white">
                       {result.customerNameMasked}
                     </span>
                   </div>
                 )}
                 <div className="flex items-center justify-between gap-3">
-                  <span className="text-xs text-white/40">주문 일시</span>
+                  <span className="text-[15px] text-white/65">주문 일시</span>
                   <span className="text-white/70">
                     {formatDateTime(result.createdAt)}
                   </span>
@@ -658,7 +658,7 @@ export default function OrdersClient({
 
             {/* 진행 단계 */}
             <div className="rounded-[26px] border border-[#d8b46a]/25 bg-white/[0.035] p-5 sm:p-6">
-              <p className="text-sm font-semibold text-[#e7c982]">
+              <p className="text-[15px] font-semibold text-[#e7c982]">
                 진행 상황
               </p>
 
@@ -666,15 +666,15 @@ export default function OrdersClient({
                 <li className="flex gap-3">
                   <StepBadge state={step1State} no={1} />
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold text-white">
+                    <p className="text-[15px] font-semibold text-white">
                       ① 입금 확인 대기
                       {depositDone && (
-                        <span className="ml-2 text-[11px] font-medium text-emerald-300">
+                        <span className="ml-2 text-[13px] font-medium text-emerald-300">
                           확인 완료
                         </span>
                       )}
                     </p>
-                    <p className="mt-1 text-[12px] leading-5 text-white/45">
+                    <p className="mt-1 text-[13px] leading-6 text-white/70">
                       {depositDone
                         ? `입금이 확인되었습니다.${
                             result.depositConfirmedAt
@@ -689,20 +689,20 @@ export default function OrdersClient({
                 <li className="flex gap-3">
                   <StepBadge state={step2State} no={2} />
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold text-white">
+                    <p className="text-[15px] font-semibold text-white">
                       ② 사주 원국 PDF 제작 · 오류 검증
                       {step2State === "done" && (
-                        <span className="ml-2 text-[11px] font-medium text-emerald-300">
+                        <span className="ml-2 text-[13px] font-medium text-emerald-300">
                           통과
                         </span>
                       )}
                       {step2State === "warning" && (
-                        <span className="ml-2 text-[11px] font-medium text-amber-300">
+                        <span className="ml-2 text-[13px] font-medium text-amber-300">
                           재제작 중
                         </span>
                       )}
                     </p>
-                    <p className="mt-1 text-[12px] leading-5 text-white/45">
+                    <p className="mt-1 text-[13px] leading-6 text-white/70">
                       {step2State === "done"
                         ? `사주 원국(연주·월주·일주·시주)과 오행을 기점으로 상세 PDF를 제작하고 오류 검증을 통과했습니다.${
                             result.validation
@@ -721,15 +721,15 @@ export default function OrdersClient({
                 <li className="flex gap-3">
                   <StepBadge state={step3State} no={3} />
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold text-white">
+                    <p className="text-[15px] font-semibold text-white">
                       ③ 이메일 발송 · PDF 다시보기
                       {reportDone && (
-                        <span className="ml-2 text-[11px] font-medium text-emerald-300">
+                        <span className="ml-2 text-[13px] font-medium text-emerald-300">
                           {result.analysis ? "다운로드 가능" : "발송 완료"}
                         </span>
                       )}
                     </p>
-                    <p className="mt-1 text-[12px] leading-5 text-white/45">
+                    <p className="mt-1 text-[13px] leading-6 text-white/70">
                       {step3State === "done"
                         ? result.analysis
                           ? result.emailed
@@ -755,11 +755,11 @@ export default function OrdersClient({
                   }`}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="text-xs font-semibold text-white">
+                    <p className="text-[15px] font-semibold text-white">
                       오류 검증 상태
                     </p>
                     <span
-                      className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${
+                      className={`rounded-full px-2.5 py-1 text-[13px] font-bold ${
                         result.validation.ok
                           ? "bg-emerald-400/15 text-emerald-300"
                           : "bg-amber-400/15 text-amber-300"
@@ -770,13 +770,13 @@ export default function OrdersClient({
                         : `보완 ${result.validation.issueCount}건`}
                     </span>
                   </div>
-                  <p className="mt-1.5 text-[11px] leading-5 text-white/45">
+                  <p className="mt-1.5 text-[13px] leading-6 text-white/70">
                     {result.validation.pageCount}쪽 · 확인 시각{" "}
                     {formatDateTime(result.validation.checkedAt)}
                   </p>
                   {!result.validation.ok &&
                     result.validation.issues.length > 0 && (
-                      <ul className="mt-2 space-y-1 text-[11px] leading-5 text-amber-200/80">
+                      <ul className="mt-2 space-y-1 text-[13px] leading-6 text-amber-200/80">
                         {result.validation.issues.map((issue, index) => (
                           <li key={index}>· {issue}</li>
                         ))}
@@ -791,7 +791,7 @@ export default function OrdersClient({
               <div className="rounded-[26px] border border-[#d8b46a]/30 bg-white/[0.04] p-5 sm:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <p className="text-[10px] tracking-[0.18em] text-[#d8b46a]">
+                    <p className="text-[13px] tracking-[0.18em] text-[#d8b46a]">
                       REPORT
                     </p>
                     <h2 className="mt-1 text-xl font-semibold text-white">
@@ -803,7 +803,7 @@ export default function OrdersClient({
                       type="button"
                       onClick={handleDownloadPdf}
                       disabled={pdfLoading}
-                      className="min-h-[46px] touch-manipulation rounded-2xl border border-[#d8b46a]/50 bg-[#d8b46a]/10 px-5 py-3 text-sm font-bold text-[#f0d18a] transition hover:bg-[#d8b46a]/20 disabled:cursor-not-allowed disabled:opacity-60"
+                      className="min-h-[46px] touch-manipulation rounded-2xl border border-[#d8b46a]/50 bg-[#d8b46a]/10 px-5 py-3 text-[15px] font-bold text-[#f0d18a] transition hover:bg-[#d8b46a]/20 disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       {pdfLoading
                         ? "PDF 준비 중..."
@@ -815,7 +815,7 @@ export default function OrdersClient({
                 {pdfError && (
                   <p
                     role="alert"
-                    className="mt-3 rounded-xl border border-red-400/30 bg-red-400/[0.08] px-4 py-3 text-xs leading-5 text-red-200"
+                    className="mt-3 rounded-xl border border-red-400/30 bg-red-400/[0.08] px-4 py-3 text-[15px] leading-6 text-red-200"
                   >
                     {pdfError}
                   </p>
@@ -823,7 +823,7 @@ export default function OrdersClient({
 
                 {result.fourPillars && (
                   <div className="mt-5 rounded-2xl border border-white/[0.07] bg-[#0a1019] p-4">
-                    <p className="text-xs font-semibold text-[#e7c982]">
+                    <p className="text-[15px] font-semibold text-[#e7c982]">
                       사주 원국 요약
                     </p>
                     <div className="mt-3 grid grid-cols-4 gap-2">
@@ -839,7 +839,7 @@ export default function OrdersClient({
                           key={label}
                           className="rounded-xl border border-white/[0.07] bg-white/[0.03] px-2 py-3 text-center"
                         >
-                          <p className="text-[10px] text-white/40">{label}</p>
+                          <p className="text-[13px] text-white/65">{label}</p>
                           <p className="mt-1 text-base font-bold tracking-wide text-[#f0d18a]">
                             {value || "-"}
                           </p>
@@ -851,7 +851,7 @@ export default function OrdersClient({
                       <div className="mt-4 space-y-2">
                         {fiveElementRows.map(([label, value]) => (
                           <div key={String(label)} className="flex items-center gap-2">
-                            <span className="w-14 shrink-0 text-[11px] text-white/50">
+                            <span className="w-14 shrink-0 text-[13px] text-white/75">
                               {label}
                             </span>
                             <div className="h-2 flex-1 overflow-hidden rounded-full bg-white/[0.06]">
@@ -864,7 +864,7 @@ export default function OrdersClient({
                                 }}
                               />
                             </div>
-                            <span className="w-6 shrink-0 text-right text-[11px] text-white/55">
+                            <span className="w-6 shrink-0 text-right text-[13px] text-white/70">
                               {value}
                             </span>
                           </div>
@@ -880,7 +880,7 @@ export default function OrdersClient({
 
                 {result.canDownloadPdf && (
                   <div className="mt-4">
-                    <p className="mb-2 text-center text-xs font-semibold text-[#e7c982]">
+                    <p className="mb-2 text-center text-[15px] font-semibold text-[#e7c982]">
                       다운로드 가능: ~{formatKstDate(result.downloadExpiresAt)}
                       {typeof result.downloadDaysRemaining === "number"
                         ? ` (D-${result.downloadDaysRemaining})`
@@ -900,21 +900,21 @@ export default function OrdersClient({
                 )}
                 {result.reportReady && result.downloadExpired && (
                   <div className="mt-4 rounded-2xl border border-amber-400/30 bg-amber-400/10 p-4 text-center">
-                    <p className="text-sm font-bold text-amber-200">다운로드 기한이 지났습니다</p>
-                    <p className="mt-1 text-xs leading-6 text-white/50">
+                    <p className="text-[15px] font-bold text-amber-200">다운로드 기한이 지났습니다</p>
+                    <p className="mt-1 text-[15px] leading-6 text-white/75">
                       다운로드 기한(~{formatKstDate(result.downloadExpiresAt)})이 지나 PDF를 다시 받을 수 없습니다.
                       재발급이 필요하시면 고객 문의로 요청해 주세요.
                     </p>
                     <Link
                       href="/support"
-                      className="mt-3 inline-block rounded-xl border border-[#d8b46a]/50 px-4 py-2 text-xs font-semibold text-[#e7c982]"
+                      className="mt-3 inline-block rounded-xl border border-[#d8b46a]/50 px-4 py-2 text-[15px] font-semibold text-[#e7c982]"
                     >
                       고객 문의로 재발급 요청
                     </Link>
                   </div>
                 )}
 
-                <p className="mt-3 text-[11px] leading-5 text-white/35">
+                <p className="mt-3 text-[13px] leading-6 text-white/60">
                   이 리포트는 주문하신 사주 원국을 기점으로 제작·검증된 결과입니다.
                   결과는 참고·오락 목적의 콘텐츠이며 중요한 의사결정을 대신하지 않습니다.
                 </p>
@@ -922,7 +922,7 @@ export default function OrdersClient({
             )}
 
             {!result.analysis && result.status === "delivered" && (
-              <div className="rounded-[26px] border border-white/[0.07] bg-white/[0.025] p-5 text-center text-xs leading-6 text-white/45">
+              <div className="rounded-[26px] border border-white/[0.07] bg-white/[0.025] p-5 text-center text-[15px] leading-6 text-white/70">
                 발송 완료된 주문입니다. 리포트 파일은 주문 시 입력하신 이메일을 확인해 주세요.
               </div>
             )}
@@ -952,8 +952,8 @@ export default function OrdersClient({
           </div>
         )}
 
-        <div className="mt-8 rounded-[22px] border border-white/[0.06] bg-white/[0.02] p-5 text-[11px] leading-6 text-white/40">
-          <p className="text-xs font-semibold text-[#d8b46a]">안내</p>
+        <div className="mt-8 rounded-[22px] border border-white/[0.06] bg-white/[0.02] p-5 text-[13px] leading-6 text-white/65">
+          <p className="text-[15px] font-semibold text-[#d8b46a]">안내</p>
           <p className="mt-2">
             · 주문번호와 주문 시 입력한 연락처가 모두 일치해야 조회됩니다. 타인의 주문
             정보는 보여 드리지 않으며, 연락처·이메일 원문은 화면에 표시하지 않습니다.

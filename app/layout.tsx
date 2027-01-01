@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { OG_IMAGE } from "@/lib/site-links";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -99,12 +100,14 @@ export const metadata: Metadata = {
     title: "다온 사주 | 생년월일로 보는 나의 사주 분석",
     description:
       "생년월일과 태어난 시간으로 사주 원국과 오행을 확인하고, AI가 이해하기 쉽게 풀이해 드립니다.",
+    images: [OG_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
     title: "다온 사주 | 생년월일로 보는 나의 사주 분석",
     description:
       "생년월일과 태어난 시간으로 사주 원국과 오행을 확인하고, AI가 이해하기 쉽게 풀이해 드립니다.",
+    images: [OG_IMAGE.url],
   },
   robots: {
     index: true,

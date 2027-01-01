@@ -1,6 +1,6 @@
 // 유료 상품 AI 분석 프롬프트 (관리자 분석 도구와 주문 리포트가 함께 사용합니다.)
 import { getFullSectionList, getReportSpec } from "./report-spec";
-import type { DaYunResult, YearLuck } from "./saju-calc";
+import { isUnknownTime, type DaYunResult, type YearLuck } from "./saju-calc";
 
 export type AnalysisPerson = {
   name?: string;
@@ -162,6 +162,8 @@ export function buildPrompt(params: {
   } = params;
 
   const spec = getReportSpec(productId);
+  const customerTimeUnknown = isUnknownTime(customer.birthTime);
+  const partnerTimeUnknown = partner ? isUnknownTime(partner.birthTime) : false;
 
   const compatibilityData =
     productId === "compatibility"
@@ -236,7 +238,11 @@ ${buildCommonStyle()}
 
 ${customer.name ? `이름: ${customer.name}` : ""}
 생년월일: ${customer.birthDate}
-출생시간: ${customer.birthTime}
+출생시간: ${
+    customerTimeUnknown
+      ? "모름 (태어난 시간 미입력 — 시주 제외, 연·월·일주 3기둥 기준으로 작성)"
+      : customer.birthTime
+  }
 성별: ${customer.gender}
 
 ━━━━━━━━━━━━━━━━━━
@@ -244,6 +250,11 @@ ${customer.name ? `이름: ${customer.name}` : ""}
 ━━━━━━━━━━━━━━━━━━
 
 ${JSON.stringify(fourPillars, null, 2)}
+${
+  customerTimeUnknown
+    ? "(고객의 시주는 태어난 시간을 몰라 계산하지 않았습니다. 시주 간지를 추측하거나 지어내지 말고, 연주·월주·일주 3기둥과 오행만 근거로 작성하세요. 1번 섹션 첫머리에 태어난 시간을 몰라 시주를 제외한 3기둥 기준으로 정리한다는 점을 자연스럽게 밝히세요.)"
+    : ""
+}
 
 ━━━━━━━━━━━━━━━━━━
 고객 오행
@@ -261,7 +272,11 @@ ${
 
 ${partner.name ? `이름: ${partner.name}` : ""}
 생년월일: ${partner.birthDate}
-출생시간: ${partner.birthTime}
+출생시간: ${
+      partnerTimeUnknown
+        ? "모름 (태어난 시간 미입력 — 상대방 시주 제외, 3기둥 기준으로 작성)"
+        : partner.birthTime
+    }
 성별: ${partner.gender}
 `
     : ""
@@ -280,7 +295,11 @@ ${buildProductInstruction(productId)}
 ━━━━━━━━━━━━━━━━━━
 
 1. 이 리포트는 반드시 "1. 사주 원국(四柱 原局) 요약"으로 시작하세요.
-   - 1번 섹션에는 연주·월주·일주·시주 네 기둥의 간지와 오행, 오행 분포(목·화·토·금·수의 개수와 강약), 가장 강한 기운과 부족한 기운, 보완 기운과 일상에서 보완하는 방법, 원국을 한 문장으로 요약한 핵심 성향을 모두 담으세요.
+   - 1번 섹션에는 ${
+     customerTimeUnknown
+       ? "연주·월주·일주 세 기둥(태어난 시간을 몰라 시주는 제외)의 간지와 오행"
+       : "연주·월주·일주·시주 네 기둥의 간지와 오행"
+   }, 오행 분포(목·화·토·금·수의 개수와 강약), 가장 강한 기운과 부족한 기운, 보완 기운과 일상에서 보완하는 방법, 원국을 한 문장으로 요약한 핵심 성향을 모두 담으세요.
    - 위에 제공된 계산된 사주 원국·오행 데이터를 그대로 근거로 사용하고, 간지나 오행을 바꾸거나 추측하지 마세요.
    - PDF 첫 페이지에는 원국 표가 자동으로 들어가므로, 본문 1번에서는 표 문법 대신 줄글로 정리하세요.
 2. 2번 이후 섹션은 위 "상품별 작성 지침"의 번호와 제목을 그대로 따라 번호를 이어서 쓰세요.

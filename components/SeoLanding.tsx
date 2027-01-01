@@ -4,6 +4,11 @@ import { BUSINESS_INFO, BUSINESS_NAME_LINE } from "@/lib/business-info";
 import { GUIDE_PAGES, type FaqItem, type GuideHref } from "@/lib/seo";
 import RecentOrders from "@/components/RecentOrders";
 import AuthNav from "@/components/AuthNav";
+import SampleShowcase from "@/components/SampleShowcase";
+import {
+  KAKAO_CHANNEL_URL,
+  SAMPLE_PDF_URL,
+} from "@/lib/site-links";
 
 function BrandMark() {
   return (
@@ -24,7 +29,7 @@ export function LandingHeader({ active }: { active?: GuideHref }) {
       <div className="mx-auto max-w-6xl px-5 py-3.5 sm:px-8">
         <div className="flex items-center justify-between gap-3">
           <BrandMark />
-          <nav className="hidden items-center gap-5 text-sm font-medium text-white/70 lg:flex" aria-label="운세 가이드">
+          <nav className="hidden items-center gap-5 text-[15px] font-medium text-white/70 lg:flex" aria-label="운세 가이드">
             {GUIDE_PAGES.map((page) => (
               <Link
                 key={page.href}
@@ -44,9 +49,17 @@ export function LandingHeader({ active }: { active?: GuideHref }) {
             >
               고객 문의
             </Link>
+            <a
+              href={SAMPLE_PDF_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="transition hover:text-[#e8cc8d]"
+            >
+              샘플 PDF
+            </a>
             <Link
               href="/?start=1"
-              className="rounded-full border border-[#d8b46a]/50 bg-[#0a1019]/60 px-4 py-1.5 text-xs font-semibold text-[#ead29a] transition hover:border-[#e8cc8d] hover:bg-[#151b25]/75"
+              className="rounded-full border border-[#d8b46a]/50 bg-[#0a1019]/60 px-4 py-1.5 text-[15px] font-semibold text-[#ead29a] transition hover:border-[#e8cc8d] hover:bg-[#151b25]/75"
             >
               무료 사주 보기
             </Link>
@@ -55,54 +68,46 @@ export function LandingHeader({ active }: { active?: GuideHref }) {
             <AuthNav className="hidden sm:inline-flex" />
             <Link
               href="/?start=1"
-              className="rounded-full border border-[#d8b46a]/50 bg-[#0a1019]/60 px-3.5 py-1.5 text-[11px] font-semibold text-[#ead29a] transition hover:border-[#e8cc8d] lg:hidden"
+              className="rounded-full border border-[#d8b46a]/50 bg-[#0a1019]/60 px-3.5 py-2 text-[15px] font-semibold text-[#ead29a] transition hover:border-[#e8cc8d] lg:hidden"
             >
               무료 사주 보기
             </Link>
+            <details className="relative lg:hidden">
+              <summary
+                aria-label="메뉴 열기"
+                className="flex min-h-[44px] min-w-[44px] cursor-pointer list-none items-center justify-center rounded-full border border-white/20 bg-[#0a1019]/60 px-3 text-[15px] font-semibold text-white/85 transition hover:border-[#d8b46a]/50 hover:text-[#ead29a] [&::-webkit-details-marker]:hidden"
+              >
+                ☰ 메뉴
+              </summary>
+              <nav
+                aria-label="모바일 메뉴"
+                className="absolute right-0 z-50 mt-3 w-72 max-w-[calc(100vw-2.5rem)] rounded-2xl border border-[#d8b46a]/30 bg-[#08101b] p-2.5 text-left shadow-[0_20px_60px_rgba(0,0,0,0.55)]"
+              >
+                <Link href="/?start=1" className="block min-h-[48px] rounded-xl px-4 py-3 text-base font-semibold text-[#ead29a] hover:bg-white/[0.06]">무료 사주 보기</Link>
+                <Link href="/" className="block min-h-[48px] rounded-xl px-4 py-3 text-base text-white/85 hover:bg-white/[0.06] hover:text-[#ead29a]">홈</Link>
+                {GUIDE_PAGES.map((page) => (
+                  <Link
+                    key={page.href}
+                    href={page.href}
+                    className={`block min-h-[48px] rounded-xl px-4 py-3 text-base hover:bg-white/[0.06] hover:text-[#ead29a] ${
+                      active === page.href ? "font-semibold text-[#f0d18a]" : "text-white/85"
+                    }`}
+                  >
+                    {page.label}
+                  </Link>
+                ))}
+                <div className="my-2 border-t border-white/10" />
+                <a href={SAMPLE_PDF_URL} target="_blank" rel="noreferrer" className="block min-h-[48px] rounded-xl px-4 py-3 text-base text-white/85 hover:bg-white/[0.06] hover:text-[#ead29a]">샘플 PDF (4쪽)</a>
+                <Link href="/support" className="block min-h-[48px] rounded-xl px-4 py-3 text-base text-white/85 hover:bg-white/[0.06] hover:text-[#ead29a]">고객 문의</Link>
+                <a href={KAKAO_CHANNEL_URL} target="_blank" rel="noreferrer" className="block min-h-[48px] rounded-xl px-4 py-3 text-base font-semibold text-[#e7c982] hover:bg-white/[0.06]">💬 카카오톡 채널 상담</a>
+                <div className="my-2 border-t border-white/10" />
+                <Link href="/orders" className="block min-h-[48px] rounded-xl px-4 py-3 text-base text-white/85 hover:bg-white/[0.06] hover:text-[#ead29a]">내 주문조회</Link>
+                <Link href="/mypage" className="block min-h-[48px] rounded-xl px-4 py-3 text-base text-white/85 hover:bg-white/[0.06] hover:text-[#ead29a]">마이페이지</Link>
+                <Link href="/login" className="block min-h-[48px] rounded-xl px-4 py-3 text-base text-white/85 hover:bg-white/[0.06] hover:text-[#ead29a]">로그인 / 회원가입</Link>
+              </nav>
+            </details>
           </div>
         </div>
-        <nav
-          className="mt-3 flex gap-2 overflow-x-auto pb-0.5 text-[11px] font-medium text-white/70 lg:hidden"
-          aria-label="운세 가이드 모바일"
-        >
-          {GUIDE_PAGES.map((page) => (
-            <Link
-              key={page.href}
-              href={page.href}
-              className={`shrink-0 rounded-full border px-3 py-1.5 transition ${
-                active === page.href
-                  ? "border-[#d8b46a] bg-[#d8b46a]/10 text-[#f0d18a]"
-                  : "border-white/10 text-white/60 hover:border-[#d8b46a]/50 hover:text-[#ead29a]"
-              }`}
-            >
-              {page.label}
-            </Link>
-          ))}
-          <Link
-            href="/support"
-            className="shrink-0 rounded-full border border-white/10 px-3 py-1.5 text-white/60 transition hover:border-[#d8b46a]/50 hover:text-[#ead29a]"
-          >
-            고객 문의
-          </Link>
-          <Link
-            href="/mypage"
-            className="shrink-0 rounded-full border border-white/10 px-3 py-1.5 text-white/60 transition hover:border-[#d8b46a]/50 hover:text-[#ead29a]"
-          >
-            마이페이지
-          </Link>
-          <Link
-            href="/login"
-            className="shrink-0 rounded-full border border-white/10 px-3 py-1.5 text-white/60 transition hover:border-[#d8b46a]/50 hover:text-[#ead29a]"
-          >
-            로그인
-          </Link>
-          <Link
-            href="/"
-            className="shrink-0 rounded-full border border-white/10 px-3 py-1.5 text-white/60 transition hover:border-[#d8b46a]/50 hover:text-[#ead29a]"
-          >
-            홈
-          </Link>
-        </nav>
       </div>
     </header>
   );
@@ -110,11 +115,11 @@ export function LandingHeader({ active }: { active?: GuideHref }) {
 
 export function LandingBreadcrumb({ label }: { label: string }) {
   return (
-    <nav aria-label="breadcrumb" className="mb-6 flex flex-wrap items-center gap-1.5 text-[11px] text-white/40 sm:text-xs">
+    <nav aria-label="breadcrumb" className="mb-6 flex flex-wrap items-center gap-1.5 text-[13px] text-white/65 sm:text-[15px]">
       <Link href="/" className="hover:text-[#d8b46a]">
         홈
       </Link>
-      <span className="text-white/20">/</span>
+      <span className="text-white/55">/</span>
       <span className="text-white/60">{label}</span>
     </nav>
   );
@@ -148,10 +153,10 @@ export function SectionTitle({
   return (
     <div>
       {eyebrow && (
-        <p className="text-[11px] font-semibold tracking-[0.2em] text-[#d8b46a]">{eyebrow}</p>
+        <p className="text-[13px] font-semibold tracking-[0.2em] text-[#d8b46a]">{eyebrow}</p>
       )}
       <h2 className="mt-2 text-xl font-semibold text-white sm:text-2xl">{title}</h2>
-      {children && <div className="mt-3 text-sm leading-7 text-white/55">{children}</div>}
+      {children && <div className="mt-3 text-[15px] leading-7 text-white/70">{children}</div>}
     </div>
   );
 }
@@ -166,7 +171,7 @@ export function FaqSection({ faqs }: { faqs: FaqItem[] }) {
             key={faq.question}
             className="group rounded-2xl border border-white/[0.07] bg-[#08101b]/60 px-4 py-3.5 sm:px-5"
           >
-            <summary className="flex cursor-pointer list-none items-start justify-between gap-4 text-sm font-semibold leading-6 text-white sm:text-[15px]">
+            <summary className="flex cursor-pointer list-none items-start justify-between gap-4 text-[15px] font-semibold leading-6 text-white sm:text-[15px]">
               <span>{faq.question}</span>
               <span
                 aria-hidden="true"
@@ -175,7 +180,7 @@ export function FaqSection({ faqs }: { faqs: FaqItem[] }) {
                 +
               </span>
             </summary>
-            <p className="mt-3 break-keep border-t border-white/[0.06] pt-3 text-sm leading-7 text-white/55">
+            <p className="mt-3 break-keep border-t border-white/[0.06] pt-3 text-[15px] leading-7 text-white/70">
               {faq.answer}
             </p>
           </details>
@@ -198,11 +203,11 @@ export function LandingCta({
 }) {
   return (
     <section className="rounded-[26px] border border-[#d8b46a]/30 bg-[radial-gradient(circle_at_50%_0%,rgba(216,180,106,0.16),transparent_65%)] bg-[#08101b]/70 p-6 text-center sm:p-9">
-      <p className="text-[11px] font-semibold tracking-[0.22em] text-[#d8b46a]">{eyebrow}</p>
+      <p className="text-[13px] font-semibold tracking-[0.22em] text-[#d8b46a]">{eyebrow}</p>
       <h2 className="mt-3 text-2xl font-semibold text-white sm:text-3xl">{title}</h2>
-      <p className="mx-auto mt-3 max-w-xl break-keep text-sm leading-7 text-white/55">{description}</p>
+      <p className="mx-auto mt-3 max-w-xl break-keep text-[15px] leading-7 text-white/70">{description}</p>
       {priceNote && (
-        <p className="mx-auto mt-3 max-w-xl break-keep text-xs leading-6 text-white/45">{priceNote}</p>
+        <p className="mx-auto mt-3 max-w-xl break-keep text-[15px] leading-6 text-white/70">{priceNote}</p>
       )}
       <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
         <Link
@@ -213,12 +218,12 @@ export function LandingCta({
         </Link>
         <Link
           href="/"
-          className="inline-flex w-full items-center justify-center rounded-2xl border border-white/15 px-6 py-4 text-sm font-semibold text-white/75 transition hover:border-[#d8b46a]/60 hover:text-[#ead29a] sm:w-auto"
+          className="inline-flex w-full items-center justify-center rounded-2xl border border-white/15 px-6 py-4 text-[15px] font-semibold text-white/75 transition hover:border-[#d8b46a]/60 hover:text-[#ead29a] sm:w-auto"
         >
           홈에서 상품 안내 보기
         </Link>
       </div>
-      <p className="mt-4 text-[11px] leading-5 text-white/35">
+      <p className="mt-4 text-[13px] leading-6 text-white/60">
         생년월일과 태어난 시간(시진)을 입력하면 사주 원국과 오행을 무료로 확인할 수 있습니다.
       </p>
     </section>
@@ -232,21 +237,21 @@ export function LandingFooter() {
         <div className="grid gap-6 sm:grid-cols-[1.1fr_1fr]">
           <div>
             <BrandMark />
-            <p className="mt-3 max-w-md break-keep text-xs leading-6 text-white/40">
+            <p className="mt-3 max-w-md break-keep text-[15px] leading-6 text-white/65">
               생년월일과 태어난 시간을 바탕으로 사주 원국과 오행을 살펴보고, AI가 이해하기 쉬운
               말로 풀이해 드립니다.
             </p>
           </div>
           <div>
-            <p className="text-[11px] font-semibold tracking-[0.18em] text-[#d8b46a]">운세 가이드</p>
-            <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-xs text-white/55">
+            <p className="text-[13px] font-semibold tracking-[0.18em] text-[#d8b46a]">운세 가이드</p>
+            <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-[15px] text-white/70">
               {GUIDE_PAGES.map((page) => (
                 <Link key={page.href} href={page.href} className="hover:text-[#e8cc8d]">
                   {page.label}
                 </Link>
               ))}
             </div>
-            <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[11px] text-white/45 sm:text-xs">
+            <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[13px] text-white/70 sm:text-[15px]">
               <Link href="/" className="hover:text-[#d8b46a]">
                 홈
               </Link>
@@ -256,6 +261,12 @@ export function LandingFooter() {
               <Link href="/support" className="hover:text-[#d8b46a]">
                 고객 문의
               </Link>
+              <a href={KAKAO_CHANNEL_URL} target="_blank" rel="noreferrer" className="font-semibold text-[#e7c982] hover:text-white">
+                카카오톡 채널
+              </a>
+              <a href={SAMPLE_PDF_URL} target="_blank" rel="noreferrer" className="hover:text-[#d8b46a]">
+                샘플 PDF
+              </a>
               <Link href="/mypage" className="hover:text-[#d8b46a]">
                 마이페이지
               </Link>
@@ -276,22 +287,22 @@ export function LandingFooter() {
         </div>
 
         <div className="mt-8 border-t border-white/10 pt-6 text-center">
-          <div className="space-y-1.5 text-[11px] leading-5 text-white/60 sm:text-xs sm:leading-6">
-            <p className="text-[13px] font-semibold tracking-[0.04em] text-[#e7c982]/95 sm:text-sm">
+          <div className="space-y-1.5 text-[13px] leading-6 text-white/60 sm:text-[15px] sm:leading-6">
+            <p className="text-[13px] font-semibold tracking-[0.04em] text-[#e7c982]/95 sm:text-[15px]">
               {BUSINESS_NAME_LINE}
             </p>
             <p className="break-keep">
-              <span className="text-white/35">대표자</span> {BUSINESS_INFO.representative}
-              <span className="mx-2 text-white/15">|</span>
-              <span className="text-white/35">사업자등록번호</span> {BUSINESS_INFO.registrationNumber}
-              <span className="mx-2 text-white/15">|</span>
-              <span className="text-white/35">간이과세자</span>
+              <span className="text-white/60">대표자</span> {BUSINESS_INFO.representative}
+              <span className="mx-2 text-white/45">|</span>
+              <span className="text-white/60">사업자등록번호</span> {BUSINESS_INFO.registrationNumber}
+              <span className="mx-2 text-white/45">|</span>
+              <span className="text-white/60">간이과세자</span>
             </p>
             <p className="break-keep">
-              <span className="text-white/35">사업장 소재지</span> {BUSINESS_INFO.address}
+              <span className="text-white/60">사업장 소재지</span> {BUSINESS_INFO.address}
             </p>
           </div>
-          <p className="mx-auto mt-5 max-w-2xl break-keep text-[11px] leading-5 text-white/35">
+          <p className="mx-auto mt-5 max-w-2xl break-keep text-[13px] leading-6 text-white/60">
             다온 사주의 모든 운세 콘텐츠는 전통 사주 해석을 참고한 정보로, 미래를 확정적으로
             예측하거나 중요한 의사결정의 유일한 근거로 사용할 수 없습니다. 결과는 참고용으로
             활용해 주세요.
@@ -318,7 +329,10 @@ export function LandingShell({
       <LandingHeader active={active} />
       <main className="mx-auto w-full max-w-4xl flex-1 px-5 py-8 sm:px-8 sm:py-12">{children}</main>
       <div className="mx-auto w-full max-w-4xl px-5 pb-10 sm:px-8">
-        <RecentOrders compact />
+        <SampleShowcase compact />
+        <div className="mt-4">
+          <RecentOrders compact />
+        </div>
       </div>
       <LandingFooter />
     </div>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { OG_IMAGE } from "@/lib/site-links";
 
 export const metadata: Metadata = {
   title: "환불정책",
@@ -15,6 +16,7 @@ export const metadata: Metadata = {
     title: "환불정책 | 다온 사주",
     description:
       "다온 사주 AI 사주 분석 및 2027 신년운세 맞춤 PDF 리포트의 환불 기준과 절차를 안내합니다.",
+    images: [OG_IMAGE],
   },
 };
 

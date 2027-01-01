@@ -77,15 +77,15 @@ export default function TermsPage() {
     <div className="flex min-h-screen flex-col bg-[#070b13] text-white">
       <LandingHeader />
       <main className="mx-auto w-full max-w-3xl flex-1 px-5 py-8 sm:px-8 sm:py-12">
-        <p className="text-[11px] font-semibold tracking-[0.22em] text-[#d8b46a]">TERMS</p>
+        <p className="text-[13px] font-semibold tracking-[0.22em] text-[#d8b46a]">TERMS</p>
         <h1 className="mt-3 text-3xl font-semibold tracking-tight text-white">이용약관</h1>
-        <p className="mt-3 text-xs text-white/40">시행일: 2027년 1월 1일</p>
+        <p className="mt-3 text-[15px] text-white/65">시행일: 2027년 1월 1일</p>
 
         <div className="mt-8 space-y-6">
           {SECTIONS.map((section) => (
             <section key={section.title} className="rounded-2xl border border-white/[0.07] bg-white/[0.03] p-5">
               <h2 className="text-base font-semibold text-[#ead29a]">{section.title}</h2>
-              <div className="mt-2 space-y-2 text-sm leading-7 text-white/60">
+              <div className="mt-2 space-y-2 text-[15px] leading-7 text-white/60">
                 {section.body.map((paragraph, index) => (
                   <p key={index} className="break-keep">
                     {paragraph}
@@ -96,7 +96,7 @@ export default function TermsPage() {
           ))}
         </div>
 
-        <div className="mt-8 rounded-2xl border border-white/[0.06] bg-white/[0.02] p-5 text-xs leading-7 text-white/50">
+        <div className="mt-8 rounded-2xl border border-white/[0.06] bg-white/[0.02] p-5 text-[15px] leading-7 text-white/75">
           <p className="font-semibold text-[#e7c982]">{BUSINESS_NAME_LINE}</p>
           <p>
             대표자 {BUSINESS_INFO.representative} · 사업자등록번호 {BUSINESS_INFO.registrationNumber} ·{" "}
@@ -105,7 +105,7 @@ export default function TermsPage() {
           <p>사업장 소재지 {BUSINESS_INFO.address}</p>
         </div>
 
-        <div className="mt-6 flex flex-wrap gap-x-4 gap-y-2 text-xs text-white/45">
+        <div className="mt-6 flex flex-wrap gap-x-4 gap-y-2 text-[15px] text-white/70">
           <Link href="/privacy" className="hover:text-[#d8b46a]">
             개인정보 처리방침
           </Link>

@@ -127,11 +127,11 @@ export default function Saju2027Page() {
       <LandingBreadcrumb label="2027 정미년 신년운세" />
 
       <header className="text-center sm:text-left">
-        <p className="text-[11px] font-semibold tracking-[0.22em] text-[#d8b46a]">2027 NEW YEAR SAJU</p>
+        <p className="text-[13px] font-semibold tracking-[0.22em] text-[#d8b46a]">2027 NEW YEAR SAJU</p>
         <h1 className="mt-3 break-keep text-3xl font-semibold leading-tight tracking-tight text-[#f2d99b] sm:text-4xl">
           2027 정미년(丁未年) 신년운세 가이드
         </h1>
-        <p className="mt-4 break-keep text-sm leading-7 text-white/60 sm:text-[15px]">
+        <p className="mt-4 break-keep text-[15px] leading-7 text-white/60 sm:text-[15px]">
           2027년은 천간 <strong className="text-[#e7c982]">정(丁)</strong>과 지지{" "}
           <strong className="text-[#e7c982]">미(未)</strong>가 만나는 정미년입니다. 사주에서는 한 해의
           흐름을 내 사주 원국과 그 해의 기운을 겹쳐 읽습니다. 같은 정미년이라도 사람마다 다르게
@@ -145,9 +145,9 @@ export default function Saju2027Page() {
             key={item.label}
             className="rounded-2xl border border-[#d8b46a]/15 bg-white/[0.035] p-4"
           >
-            <p className="text-[10px] font-semibold tracking-[0.18em] text-[#d8b46a]">{item.label}</p>
+            <p className="text-[13px] font-semibold tracking-[0.18em] text-[#d8b46a]">{item.label}</p>
             <p className="mt-1.5 text-lg font-semibold text-white">{item.value}</p>
-            <p className="mt-1.5 break-keep text-[11px] leading-5 text-white/45">{item.detail}</p>
+            <p className="mt-1.5 break-keep text-[13px] leading-6 text-white/70">{item.detail}</p>
           </div>
         ))}
       </div>
@@ -179,9 +179,9 @@ export default function Saju2027Page() {
               ],
             ].map(([n, title, desc]) => (
               <div key={n} className="rounded-2xl border border-white/[0.07] bg-[#08101b]/60 p-4">
-                <p className="text-[11px] tracking-[0.2em] text-[#d8b46a]">{n}</p>
+                <p className="text-[13px] tracking-[0.2em] text-[#d8b46a]">{n}</p>
                 <h3 className="mt-2 text-base font-semibold text-white">{title}</h3>
-                <p className="mt-2 break-keep text-xs leading-6 text-white/50">{desc}</p>
+                <p className="mt-2 break-keep text-[15px] leading-6 text-white/75">{desc}</p>
               </div>
             ))}
           </div>
@@ -199,18 +199,18 @@ export default function Saju2027Page() {
             {MONTHS.map((row) => (
               <div key={row.month} className="rounded-2xl border border-white/[0.07] bg-[#08101b]/60 p-3.5">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-sm font-semibold text-white">{row.month}</p>
-                  <p className="text-xs font-semibold text-[#e7c982]">{row.ganZhi}</p>
+                  <p className="text-[15px] font-semibold text-white">{row.month}</p>
+                  <p className="text-[15px] font-semibold text-[#e7c982]">{row.ganZhi}</p>
                 </div>
-                <p className="mt-0.5 text-[11px] text-white/40">{row.term}</p>
-                <p className="mt-1.5 break-keep text-xs leading-6 text-white/55">{row.note}</p>
+                <p className="mt-0.5 text-[13px] text-white/65">{row.term}</p>
+                <p className="mt-1.5 break-keep text-[15px] leading-6 text-white/55">{row.note}</p>
               </div>
             ))}
           </div>
           <div className="mt-5 hidden overflow-x-auto sm:block">
-            <table className="w-full min-w-[560px] border-collapse text-left text-xs sm:text-sm">
+            <table className="w-full min-w-[560px] border-collapse text-left text-[15px] sm:text-[15px]">
               <thead>
-                <tr className="border-b border-white/10 text-[11px] tracking-wide text-[#d8b46a]">
+                <tr className="border-b border-white/10 text-[13px] tracking-wide text-[#d8b46a]">
                   <th className="px-3 py-2.5 font-semibold">월</th>
                   <th className="px-3 py-2.5 font-semibold">절기 구간</th>
                   <th className="px-3 py-2.5 font-semibold">월건</th>
@@ -221,7 +221,7 @@ export default function Saju2027Page() {
                 {MONTHS.map((row) => (
                   <tr key={row.month} className="border-b border-white/[0.06] text-white/60">
                     <td className="px-3 py-2.5 font-semibold text-white">{row.month}</td>
-                    <td className="px-3 py-2.5 whitespace-nowrap text-white/45">{row.term}</td>
+                    <td className="px-3 py-2.5 whitespace-nowrap text-white/70">{row.term}</td>
                     <td className="px-3 py-2.5 whitespace-nowrap text-[#e7c982]">{row.ganZhi}</td>
                     <td className="px-3 py-2.5">{row.note}</td>
                   </tr>
@@ -229,7 +229,7 @@ export default function Saju2027Page() {
               </tbody>
             </table>
           </div>
-          <p className="mt-4 break-keep text-[11px] leading-5 text-white/35">
+          <p className="mt-4 break-keep text-[13px] leading-6 text-white/60">
             * 월건은 2027년 정미년을 기준으로 계산한 절기 월주이며, 태어난 시각에 따라 입춘·절입일
             전후로 하루 안에서 달라질 수 있습니다. 월별 키워드는 일반적인 참고용입니다.
           </p>
@@ -246,11 +246,11 @@ export default function Saju2027Page() {
             {ELEMENT_POINTS.map((el) => (
               <div key={el.name} className="rounded-2xl border border-white/[0.07] bg-[#08101b]/60 p-4 sm:p-5">
                 <h3 className={`text-base font-semibold ${el.color}`}>{el.name}</h3>
-                <p className="mt-2 break-keep text-xs leading-6 text-white/55 sm:text-sm">
+                <p className="mt-2 break-keep text-[15px] leading-6 text-white/55 sm:text-[15px]">
                   <span className="font-semibold text-white/75">강하게 해석될 때 · </span>
                   {el.strong}
                 </p>
-                <p className="mt-1.5 break-keep text-xs leading-6 text-white/55 sm:text-sm">
+                <p className="mt-1.5 break-keep text-[15px] leading-6 text-white/55 sm:text-[15px]">
                   <span className="font-semibold text-white/75">약하게 해석될 때 · </span>
                   {el.weak}
                 </p>
@@ -269,8 +269,8 @@ export default function Saju2027Page() {
                 "목·화·토·금·수 중 어느 오행이 넘치고 부족한지 봅니다. 올해 강해지는 화·토를 보완재로 쓸지 조절할지 참고합니다.",
                 "절기 기준 월별 흐름을 함께 놓고, 중요한 일정이 어느 달에 몰려 있는지 점검합니다.",
               ].map((text, index) => (
-                <li key={index} className="flex gap-3 text-sm leading-7 text-white/60">
-                  <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#d8b46a]/40 text-[11px] font-semibold text-[#e7c982]">
+                <li key={index} className="flex gap-3 text-[15px] leading-7 text-white/60">
+                  <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#d8b46a]/40 text-[13px] font-semibold text-[#e7c982]">
                     {index + 1}
                   </span>
                   <span className="break-keep">{text}</span>
@@ -295,14 +295,14 @@ export default function Saju2027Page() {
                 className="flex items-start justify-between gap-3 rounded-2xl border border-white/[0.07] bg-[#08101b]/60 px-4 py-3.5"
               >
                 <div>
-                  <p className="text-sm font-semibold text-white">{product.name}</p>
-                  <p className="mt-1 break-keep text-[11px] leading-5 text-white/45">{product.description}</p>
+                  <p className="text-[15px] font-semibold text-white">{product.name}</p>
+                  <p className="mt-1 break-keep text-[13px] leading-6 text-white/70">{product.description}</p>
                 </div>
-                <p className="shrink-0 text-sm font-bold text-[#f0d18a]">{formatPrice(product.price)}</p>
+                <p className="shrink-0 text-[15px] font-bold text-[#f0d18a]">{formatPrice(product.price)}</p>
               </div>
             ))}
           </div>
-          <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-xs text-white/45">
+          <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-[15px] text-white/70">
             <Link href="/wealth-career" className="text-[#e7c982] underline decoration-[#d8b46a]/40 underline-offset-2 hover:text-white">
               2027 재물·직업운 가이드 보기
             </Link>
@@ -321,14 +321,14 @@ export default function Saju2027Page() {
                 href={page.href}
                 className="rounded-2xl border border-white/[0.08] bg-[#08101b]/60 p-4 transition hover:border-[#d8b46a]/40"
               >
-                <p className="text-sm font-semibold text-[#f0d18a]">{page.label} →</p>
-                <p className="mt-1.5 break-keep text-[11px] leading-5 text-white/45">{page.short}</p>
+                <p className="text-[15px] font-semibold text-[#f0d18a]">{page.label} →</p>
+                <p className="mt-1.5 break-keep text-[13px] leading-6 text-white/70">{page.short}</p>
               </Link>
             ))}
           </div>
         </SectionCard>
 
-        <div className="rounded-[22px] border border-white/[0.07] bg-white/[0.02] p-4 text-[11px] leading-6 text-white/40 sm:p-5 sm:text-xs">
+        <div className="rounded-[22px] border border-white/[0.07] bg-white/[0.02] p-4 text-[13px] leading-6 text-white/65 sm:p-5 sm:text-[15px]">
           이 페이지의 운세 해설은 전통적인 사주 명리 해석을 참고한 정보이며, 미래를 확정적으로
           예측하지 않습니다. 큰 결정은 현실의 조건과 전문가의 조언을 함께 살펴 주세요.
         </div>

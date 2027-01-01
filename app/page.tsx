@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import SajuClient from "./SajuClient";
 import RecentOrders from "@/components/RecentOrders";
 import { getSiteConfig, toPublicSiteConfig } from "@/lib/site-config";
+import { OG_IMAGE } from "@/lib/site-links";
 
 // 관리자에서 홈페이지 설정을 저장하면 다음 방문에 바로 반영되도록 매 요청마다 읽습니다.
 export const dynamic = "force-dynamic";
@@ -21,11 +22,13 @@ export async function generateMetadata(): Promise<Metadata> {
       siteName: config.siteTitle,
       title,
       description,
+      images: [OG_IMAGE],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
+      images: [OG_IMAGE.url],
     },
   };
 }

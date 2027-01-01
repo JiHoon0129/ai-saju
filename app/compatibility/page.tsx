@@ -134,11 +134,11 @@ export default function CompatibilityPage() {
       <LandingBreadcrumb label="사주 궁합 가이드" />
 
       <header className="text-center sm:text-left">
-        <p className="text-[11px] font-semibold tracking-[0.22em] text-[#d8b46a]">SAJU COMPATIBILITY</p>
+        <p className="text-[13px] font-semibold tracking-[0.22em] text-[#d8b46a]">SAJU COMPATIBILITY</p>
         <h1 className="mt-3 break-keep text-3xl font-semibold leading-tight tracking-tight text-[#f2d99b] sm:text-4xl">
           사주 궁합 보는 법 — 오행 상생·상극과 일간 조합
         </h1>
-        <p className="mt-4 break-keep text-sm leading-7 text-white/60 sm:text-[15px]">
+        <p className="mt-4 break-keep text-[15px] leading-7 text-white/60 sm:text-[15px]">
           궁합은 &ldquo;잘 맞는다·안 맞는다&rdquo;를 단정하는 점수가 아닙니다. 두 사람의 사주에서
           기운이 어떻게 서로를 채워 주고 부딪히는지 살펴보는 과정입니다. 아래에서 오행 상생·상극,
           일간 10종의 관계, 지지의 합·충을 차근차근 확인해 보세요.
@@ -172,9 +172,9 @@ export default function CompatibilityPage() {
               ],
             ].map(([n, title, desc]) => (
               <div key={n} className="rounded-2xl border border-white/[0.07] bg-[#08101b]/60 p-4">
-                <p className="text-[11px] tracking-[0.2em] text-[#d8b46a]">{n}</p>
+                <p className="text-[13px] tracking-[0.2em] text-[#d8b46a]">{n}</p>
                 <h3 className="mt-2 text-base font-semibold text-white">{title}</h3>
-                <p className="mt-2 break-keep text-xs leading-6 text-white/50">{desc}</p>
+                <p className="mt-2 break-keep text-[15px] leading-6 text-white/75">{desc}</p>
               </div>
             ))}
           </div>
@@ -190,14 +190,14 @@ export default function CompatibilityPage() {
           <div className="mt-5 grid gap-2.5 sm:grid-cols-2">
             {GENERATION.map((item) => (
               <div key={item.flow} className="rounded-2xl border border-emerald-300/15 bg-emerald-300/[0.04] p-4">
-                <p className="text-sm font-semibold text-emerald-200">{item.flow}</p>
-                <p className="mt-1.5 break-keep text-xs leading-6 text-white/55">{item.desc}</p>
+                <p className="text-[15px] font-semibold text-emerald-200">{item.flow}</p>
+                <p className="mt-1.5 break-keep text-[15px] leading-6 text-white/55">{item.desc}</p>
               </div>
             ))}
           </div>
           <div className="mt-4 rounded-2xl border border-white/[0.07] bg-[#08101b]/60 p-4 text-center">
-            <p className="text-xs font-semibold tracking-[0.14em] text-[#d8b46a]">상생 순환</p>
-            <p className="mt-2 text-sm font-semibold text-white sm:text-base">
+            <p className="text-[15px] font-semibold tracking-[0.14em] text-[#d8b46a]">상생 순환</p>
+            <p className="mt-2 text-[15px] font-semibold text-white sm:text-base">
               목(木) → 화(火) → 토(土) → 금(金) → 수(水) → 목(木)
             </p>
           </div>
@@ -213,14 +213,14 @@ export default function CompatibilityPage() {
           <div className="mt-5 grid gap-2.5 sm:grid-cols-2">
             {CONTROLS.map((item) => (
               <div key={item.flow} className="rounded-2xl border border-rose-300/15 bg-rose-300/[0.04] p-4">
-                <p className="text-sm font-semibold text-rose-200">{item.flow}</p>
-                <p className="mt-1.5 break-keep text-xs leading-6 text-white/55">{item.desc}</p>
+                <p className="text-[15px] font-semibold text-rose-200">{item.flow}</p>
+                <p className="mt-1.5 break-keep text-[15px] leading-6 text-white/55">{item.desc}</p>
               </div>
             ))}
           </div>
           <div className="mt-4 rounded-2xl border border-white/[0.07] bg-[#08101b]/60 p-4 text-center">
-            <p className="text-xs font-semibold tracking-[0.14em] text-[#d8b46a]">상극 순환</p>
-            <p className="mt-2 break-keep text-sm font-semibold text-white sm:text-base">
+            <p className="text-[15px] font-semibold tracking-[0.14em] text-[#d8b46a]">상극 순환</p>
+            <p className="mt-2 break-keep text-[15px] font-semibold text-white sm:text-base">
               목(木) → 토(土) → 수(水) → 화(火) → 금(金) → 목(木)
             </p>
           </div>
@@ -236,8 +236,8 @@ export default function CompatibilityPage() {
           <div className="mt-5 grid gap-2.5 sm:grid-cols-2">
             {DAY_MASTERS.map((item) => (
               <div key={item.stem} className="rounded-2xl border border-white/[0.07] bg-[#08101b]/60 p-4">
-                <p className="text-sm font-semibold text-[#f0d18a]">{item.stem}</p>
-                <p className="mt-1 break-keep text-xs leading-6 text-white/55">{item.trait}</p>
+                <p className="text-[15px] font-semibold text-[#f0d18a]">{item.stem}</p>
+                <p className="mt-1 break-keep text-[15px] leading-6 text-white/55">{item.trait}</p>
               </div>
             ))}
           </div>
@@ -254,16 +254,16 @@ export default function CompatibilityPage() {
             {HARMONY_PAIRS.map((item) => (
               <div key={item.name} className="rounded-2xl border border-white/[0.07] bg-[#08101b]/60 p-4">
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className="text-sm font-semibold text-white">{item.pair}</p>
-                  <span className="rounded-full border border-[#d8b46a]/40 px-2 py-0.5 text-[10px] font-semibold text-[#e7c982]">
+                  <p className="text-[15px] font-semibold text-white">{item.pair}</p>
+                  <span className="rounded-full border border-[#d8b46a]/40 px-2 py-0.5 text-[13px] font-semibold text-[#e7c982]">
                     {item.name}
                   </span>
                 </div>
-                <p className="mt-1.5 break-keep text-xs leading-6 text-white/55">{item.note}</p>
+                <p className="mt-1.5 break-keep text-[15px] leading-6 text-white/55">{item.note}</p>
               </div>
             ))}
           </div>
-          <p className="mt-4 break-keep text-[11px] leading-5 text-white/35">
+          <p className="mt-4 break-keep text-[13px] leading-6 text-white/60">
             * 합이 있다고 해서 관계가 무조건 잘 맞는다고 단정할 수 없고, 합이 없다고 해서 나쁜 것도
             아닙니다. 오행 분포와 지지 관계를 함께 보는 것이 중요합니다.
           </p>
@@ -279,8 +279,8 @@ export default function CompatibilityPage() {
           <div className="mt-5 space-y-2.5">
             {BRANCH_RELATIONS.map((item) => (
               <div key={item.name} className="rounded-2xl border border-white/[0.07] bg-[#08101b]/60 p-4">
-                <p className="text-sm font-semibold text-[#f0d18a]">{item.name}</p>
-                <p className="mt-1 break-keep text-xs leading-6 text-white/55">{item.desc}</p>
+                <p className="text-[15px] font-semibold text-[#f0d18a]">{item.name}</p>
+                <p className="mt-1 break-keep text-[15px] leading-6 text-white/55">{item.desc}</p>
               </div>
             ))}
           </div>
@@ -297,7 +297,7 @@ export default function CompatibilityPage() {
             {(compat?.highlights ?? []).map((highlight) => (
               <li
                 key={highlight}
-                className="rounded-2xl border border-[#d8b46a]/15 bg-[#08101b]/60 px-4 py-3 text-xs leading-6 text-white/65"
+                className="rounded-2xl border border-[#d8b46a]/15 bg-[#08101b]/60 px-4 py-3 text-[15px] leading-6 text-white/65"
               >
                 <span className="mr-1.5 text-[#e7c982]">✓</span>
                 {highlight}
@@ -306,12 +306,12 @@ export default function CompatibilityPage() {
           </ul>
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#d8b46a]/25 bg-[#d8b46a]/[0.05] px-4 py-3.5">
             <div>
-              <p className="text-sm font-semibold text-white">궁합 분석</p>
-              <p className="mt-0.5 text-[11px] text-white/45">두 사람 모두의 생년월일(과 가능하면 태어난 시간)을 입력합니다.</p>
+              <p className="text-[15px] font-semibold text-white">궁합 분석</p>
+              <p className="mt-0.5 text-[13px] text-white/70">두 사람 모두의 생년월일(과 가능하면 태어난 시간)을 입력합니다.</p>
             </div>
             <p className="text-lg font-bold text-[#f0d18a]">{formatPrice(compat?.price ?? 19900)}</p>
           </div>
-          <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-xs text-white/45">
+          <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-[15px] text-white/70">
             <Link
               href="/2027-saju"
               className="text-[#e7c982] underline decoration-[#d8b46a]/40 underline-offset-2 hover:text-white"
@@ -336,14 +336,14 @@ export default function CompatibilityPage() {
                 href={page.href}
                 className="rounded-2xl border border-white/[0.08] bg-[#08101b]/60 p-4 transition hover:border-[#d8b46a]/40"
               >
-                <p className="text-sm font-semibold text-[#f0d18a]">{page.label} →</p>
-                <p className="mt-1.5 break-keep text-[11px] leading-5 text-white/45">{page.short}</p>
+                <p className="text-[15px] font-semibold text-[#f0d18a]">{page.label} →</p>
+                <p className="mt-1.5 break-keep text-[13px] leading-6 text-white/70">{page.short}</p>
               </Link>
             ))}
           </div>
         </SectionCard>
 
-        <div className="rounded-[22px] border border-white/[0.07] bg-white/[0.02] p-4 text-[11px] leading-6 text-white/40 sm:p-5 sm:text-xs">
+        <div className="rounded-[22px] border border-white/[0.07] bg-white/[0.02] p-4 text-[13px] leading-6 text-white/65 sm:p-5 sm:text-[15px]">
           궁합 해설은 전통적인 사주 명리 해석을 참고한 정보로, 관계의 결과를 확정적으로 예측하지
           않습니다. 서로의 차이를 이해하는 참고 자료로 활용해 주세요.
         </div>

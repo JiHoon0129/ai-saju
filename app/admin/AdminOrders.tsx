@@ -1183,7 +1183,7 @@ export default function AdminOrders() {
                             : "저장됨"}
                           )
                         </summary>
-                        <pre className="mt-2 max-h-72 overflow-auto whitespace-pre-wrap text-[12px] leading-6 text-gray-700">
+                        <pre className="mt-2 max-h-72 overflow-auto whitespace-pre-wrap text-[13px] leading-6 text-gray-700">
                           {order.analysis}
                         </pre>
                       </details>
